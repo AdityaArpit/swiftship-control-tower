@@ -12,6 +12,21 @@ SCHEMA = Path(__file__).with_name("schema.sql")
 
 
 @contextmanager
+def write(db: sqlite3.Connection, *, join: bool = False) -> Iterator[None]:
+    """Own the write transaction or explicitly join an operation's transaction."""
+    if join:
+        if not db.in_transaction:
+            raise ValueError("Expected an active operation")
+        yield
+        return
+    if db.in_transaction:
+        raise ValueError("Operation requires an idle connection")
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        yield
+
+
+@contextmanager
 def connection(path: Path | str) -> Iterator[sqlite3.Connection]:
     """Close reliably. Callers use 'with db' for each write transaction."""
     db = sqlite3.connect(path, timeout=10)
@@ -53,6 +68,12 @@ def initialize(db: sqlite3.Connection, rules: Rules) -> None:
             total_cents INTEGER NOT NULL, delta_cents INTEGER) STRICT""")
         db.execute("CREATE TABLE IF NOT EXISTS current_snapshot (id INTEGER PRIMARY KEY CHECK(id=1), "
                    "payload TEXT NOT NULL) STRICT")
+        db.execute("""CREATE TABLE IF NOT EXISTS disputes (
+            exception_id TEXT PRIMARY KEY REFERENCES exceptions, exposure_key TEXT NOT NULL REFERENCES financial_impacts,
+            approved_cents INTEGER NOT NULL CHECK(approved_cents>0), approved_at TEXT NOT NULL,
+            submission_reference TEXT, submitted_at TEXT) STRICT""")
+        if "trigger_name" not in {r[1] for r in db.execute("PRAGMA table_info(revisions)")}:
+            db.execute("ALTER TABLE revisions ADD COLUMN trigger_name TEXT NOT NULL DEFAULT 'Legacy snapshot'")
         for operation in ("UPDATE", "DELETE"):
             db.execute(f"CREATE TRIGGER IF NOT EXISTS source_files_no_{operation} BEFORE {operation} "
                        "ON source_files BEGIN SELECT RAISE(ABORT, 'immutable file'); END")

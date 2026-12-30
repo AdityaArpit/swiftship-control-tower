@@ -18,6 +18,8 @@ from src.ui.shared import PAGES, TYPES, change, stamp
 from src.ui.overview import overview
 from src.ui.investigate import workbench, shipments, communications
 from src.ui.hub import hub
+from src.ui.recovery import center, history, lab
+from src.simulation import create_lab
 
 st.set_page_config(page_title="SwiftShip Control Tower", layout="wide", initial_sidebar_state="auto")
 ss = st.session_state
@@ -30,7 +32,8 @@ def reset_scope():
 def switch(workspace, page=0):
     clear_filters()
     change(workspace=workspace, page=page, order=None, notice=None, confirm=False, draft_id=None)
-    for key in ("report_day", "report_time", "upload", "quality_id"):
+    for key in ("report_day", "report_time", "upload", "quality_id", "focus_quarantine", "replay_result",
+                "acted", "audit_action", "audit_target"):
         ss.pop(key, None)
 
 
@@ -40,17 +43,35 @@ def reset_demo():
     switch("Demo")
 
 
+def reset_lab():
+    ss.pop("Simulation_path", None)
+    ss.pop("sim_result", None)
+    switch("Simulation",7)
+
+
 def sidebar(rules, cutoff):
     with st.sidebar:
         st.html("""<div class="brand"><span class="mark">❯❯</span>
         <div>SwiftShip<small>Control Tower</small></div></div>""")
-        st.markdown("**Synthetic demo**" if ss.workspace == "Demo" else "**Custom synthetic data**")
-        with st.container(key="navigation"):
-            icons = ["space_dashboard", "rule", "local_shipping", "database", "mail"]
+        st.markdown({"Demo":"**Synthetic demo**","Custom":"**Custom synthetic data**",
+                     "Simulation":"**Isolated simulation**"}[ss.workspace])
+        with st.container(key="navigation",gap="xxsmall"):
+            icons = ["space_dashboard", "rule", "local_shipping", "database", "mail",
+                     "account_balance_wallet","history","science"]
             for i, name in enumerate(PAGES):
                 st.button(name, icon=f":material/{icons[i]}:", width="stretch", key=f"nav{i}",
                           type="primary" if ss.page == i else "secondary", on_click=change,
                           kwargs=dict(page=i, action=None, search=""))
+        if ss.workspace == "Simulation":
+            st.button("Explore demo workspace", on_click=switch, args=("Demo",), width="stretch")
+            if ss.confirm:
+                st.warning("Discard this simulation and its session history?")
+                st.button("Confirm simulation reset",on_click=reset_lab)
+                st.button("Cancel",on_click=change,kwargs={"confirm":False})
+            else:
+                st.button("Reset simulation",on_click=change,kwargs={"confirm":True})
+            st.caption("Fixed demo cutoff · temporary session only")
+            return
         st.divider()
         st.caption("WORKSPACE")
         if ss.workspace == "Demo":
@@ -115,11 +136,14 @@ def main():
                 if ss.workspace == "Demo":
                     if any(r.error for r in seed(db, rules)):
                         raise ValueError("Seed import failed")
-                reconcile(db, rules, cutoff)
+                if ss.workspace == "Simulation":
+                    create_lab(db,rules)
+                else:
+                    reconcile(db, rules, cutoff, trigger=f"{ss.workspace} startup")
                 ss[path_key] = path
         current = db.execute("SELECT cutoff FROM revisions ORDER BY revision DESC LIMIT 1").fetchone()
         if datetime.fromisoformat(current[0]) != cutoff:
-            reconcile(db, rules, cutoff)
+            reconcile(db, rules, cutoff, trigger="Reporting cutoff changed")
         try:
             service = Analytics(db)
         except ValueError:
@@ -138,8 +162,16 @@ def main():
             shipments(service, rules)
         elif ss.page == 3:
             hub(service, rules, cutoff, switch)
-        else:
+        elif ss.page == 4:
             communications(service)
+        else:
+            with st.container(key="operations"):
+                if ss.page == 5:
+                    center(service)
+                elif ss.page == 6:
+                    history(service)
+                else:
+                    lab(service,rules,switch)
 
 
 try:

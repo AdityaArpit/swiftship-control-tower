@@ -2,7 +2,7 @@
 :root {--ink:#0f1d34;--muted:#52657b;--line:#dde5ee;--accent:#087a73}
 .stMainBlockContainer {padding:3.6rem 2.3rem 3rem;max-width:1600px}
 .stSidebar .stSidebarUserContent {padding-top:1.8rem}
-.st-key-navigation button {justify-content:flex-start;min-height:42px;padding-left:13px;border:0}
+.st-key-navigation button {justify-content:flex-start;min-height:38px;padding-left:13px;border:0}
 .st-key-navigation button p {font-weight:550}
 .st-key-navigation button[kind=secondary] {background:transparent}
 .st-key-navigation button:hover {background:#20445a;color:white}
@@ -14,7 +14,7 @@
 .note,.context {font-size:13px;color:var(--muted);line-height:1.55}
 .context {text-align:right;font-variant-numeric:tabular-nums}
 .section {font-size:17px;font-weight:680;letter-spacing:-.3px;color:var(--ink)}
-.tile,.st-key-breakdown,.st-key-fixes,.st-key-caselist,.st-key-detail,.st-key-letter,.st-key-source,.st-key-sla {
+.tile,.st-key-breakdown,.st-key-fixes,.st-key-caselist,.st-key-detail,.st-key-letter,.st-key-source,.st-key-sla,.st-key-operations {
  background:white;border:1px solid var(--line);border-radius:10px;box-shadow:0 2px 4px #15273d05;padding:17px}
 .mark {display:inline-block;font-size:20px;color:white;background:#087a73;padding:6px 10px 6px 6px;letter-spacing:-5px;border-radius:9px}
 [class*="st-key-kpi_"] {background:white;border:1px solid var(--line);border-top:3px solid #10877f;border-radius:10px;padding:8px 14px 13px}

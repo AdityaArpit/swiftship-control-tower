@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from src.config import Rules
+from src.db import write
 from .adapters import decode
 from .validation import ALIASES, SOURCES, Invalid, normalize, utc
 
@@ -138,15 +139,12 @@ def _save(db, result, source, received, filename, content, now, rules):
 
 
 def ingest(source: str, file_bytes: bytes, filename: str, received_at: datetime,
-           db: sqlite3.Connection, rules: Rules) -> BatchResult:
+           db: sqlite3.Connection, rules: Rules, *, join=False) -> BatchResult:
     """Serialize classification with writes. Database failures leave only a rejected attempt."""
-    if db.in_transaction:
-        raise ValueError("Import requires an idle connection")
     now, attempt = utc(datetime.now(UTC)), uuid4().hex
     sql = "INSERT INTO ingestion_attempts VALUES (?,?,?,?,?)"
     try:
-        with db:
-            db.execute("BEGIN IMMEDIATE")
+        with write(db, join=join):
             result = preview(source, file_bytes, filename, received_at, db, rules)
             if not result.repeated:
                 _save(db, result, source, utc(received_at), filename, file_bytes, now, rules)
@@ -154,6 +152,8 @@ def ingest(source: str, file_bytes: bytes, filename: str, received_at: datetime,
             db.execute(sql, (attempt, result.batch_id, now, state, filename))
         return result
     except sqlite3.DatabaseError:
+        if join:
+            raise
         with db:
             db.execute(sql, (attempt, None, now, "rejected", f"{source} {filename}: database failure"))
         raise

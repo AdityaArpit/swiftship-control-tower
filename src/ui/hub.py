@@ -8,6 +8,7 @@ from src.ingestion.pipeline import preview
 from src.ingestion.validation import describe
 from src.reconciliation.engine import import_and_reconcile
 from .shared import SOURCES, header, stamp, table, usd
+from .recovery import editor, compare
 
 
 def health(a, rules):
@@ -41,7 +42,7 @@ def intake(a, rules, cutoff, switch):
         for folder,label in [("raw","Demo sample"),("clean","Clean sample")]:
             st.download_button(label,(ROOT / "data" / folder / name).read_bytes(),file_name=name,
                                key=folder+source,icon=":material/download:")
-    if st.session_state.workspace == "Demo":
+    if st.session_state.workspace != "Custom":
         st.info("Demo files stay separate. Open the custom synthetic workspace to preview and import files.")
         st.button("Open custom imports",on_click=switch,args=("Custom",3),type="primary")
         return
@@ -79,7 +80,15 @@ def intake(a, rules, cutoff, switch):
         st.rerun()
 
 
-def quality(a):
+def quality(a,rules):
+    ss = st.session_state
+    if ss.get("replay_result"):
+        st.success("Replay committed · the original evidence is retained.")
+        compare(ss.pop("replay_result"))
+        ss.quality_id = 0
+        if st.button("Continue reviewing quarantine"):
+            st.rerun()
+        return
     header("Unresolved quarantine","All sources visible at the reporting cutoff · select an entry to inspect its original evidence")
     rows = [dict(r) for r in a.db.execute("""
         SELECT q.quarantine_id,q.status,q.field,q.code,q.reason,q.file_evidence,b.source,b.filename,
@@ -92,13 +101,24 @@ def quality(a):
         return
     table([{"Source":r["source"],"Record":r["source_record_id"] or "File / row","Row":r["row_index"],
             "Code":r["code"],"Field":r["field"],"Reason":r["reason"]} for r in rows],height=215)
+    if ss.get("focus_quarantine"):
+        focus = ss.pop("focus_quarantine")
+        ss.quality_id = next((i for i,r in enumerate(rows) if r["quarantine_id"] == focus),0)
+    if ss.get("quality_id",0) >= len(rows):
+        ss.quality_id = 0
     index = st.selectbox("Inspect quarantine",range(len(rows)),format_func=lambda i:
                          f"{i+1} · {rows[i]['source_record_id'] or rows[i]['source']} · {rows[i]['code']}",key="quality_id")
     entry = rows[index].copy()
     content = entry.pop("original_payload")
     data = entry.pop("file_evidence")
-    st.json(entry)
-    st.code(content if content is not None else data.decode("utf-8",errors="replace"),language=None,wrap_lines=True)
+    st.text(entry["reason"])
+    with st.expander("Original payload and provenance"):
+        st.json(entry)
+        st.code(content if content is not None else data.decode("utf-8",errors="replace"),language=None,wrap_lines=True)
+    if content is not None:
+        editor(a,rules,entry["quarantine_id"])
+    else:
+        st.caption("Correct the source file and reimport it in the custom workspace.")
 
 
 def hub(a, rules, cutoff, switch):
@@ -108,7 +128,7 @@ def hub(a, rules, cutoff, switch):
         if section == "Import":
             intake(a,rules,cutoff,switch)
         elif section == "Quality":
-            quality(a)
+            quality(a,rules)
         else:
             health(a,rules)
             header("Ingestion history","All stored batches, including those outside this reporting cutoff")

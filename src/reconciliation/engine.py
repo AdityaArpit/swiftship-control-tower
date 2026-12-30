@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from src.config import Rules
+from src.db import write
 from src.ingestion.pipeline import BatchResult, ingest
 from src.ingestion.validation import utc
 from .exposure import evaluate
@@ -20,7 +21,7 @@ def _upsert(db, table, key, data, preserve=()):
                f"ON CONFLICT({key}) DO UPDATE SET {changes}", tuple(data.values()))
 
 
-def _persist(db, cases, impacts, now):
+def _persist(db, cases, impacts, now, revision):
     old = {row["exception_id"]: row for row in db.execute(
         "SELECT exception_id,detected_state,workflow_state FROM exceptions")}
     db.execute("UPDATE exceptions SET detected_state='CLEARED' WHERE detected_state='PRESENT'")
@@ -31,7 +32,7 @@ def _persist(db, cases, impacts, now):
         if prior and prior["detected_state"] == "CLEARED":
             db.execute("INSERT INTO audit_log VALUES (?,?,?,?,?,?,?,?,?,?)",
                        (uuid4().hex, "exception", cid, "REOPEN", "system", workflow, "OPEN",
-                        "Detection returned", now, "{}"))
+                        "Detection returned", now, json.dumps(dict(revision=revision, evidence=case["evidence"]))))
             workflow = "OPEN"
         data = dict(case, detected_state="PRESENT", workflow_state=workflow,
                     first_detected_at=now, last_seen_at=now)
@@ -48,13 +49,11 @@ def _persist(db, cases, impacts, now):
                        "SET association_reason=excluded.association_reason", (cid, key, reason))
 
 
-def reconcile(db: sqlite3.Connection, rules: Rules, as_of: datetime | None = None) -> dict:
+def reconcile(db: sqlite3.Connection, rules: Rules, as_of: datetime | None = None, *,
+              join=False, trigger="Reconciliation") -> dict:
     """Recompute an isolated workspace, retaining the current workflow of ongoing cases."""
-    if db.in_transaction:
-        raise ValueError("Reconciliation requires an idle connection")
     cutoff = utc(as_of or rules.as_of)
-    with db:
-        db.execute("BEGIN IMMEDIATE")
+    with write(db, join=join):
         config = db.execute("SELECT rules_json FROM config_version WHERE version=?", (rules.version,)).fetchone()
         if not config or json.loads(config[0]) != rules.model_dump(mode="json"):
             raise ValueError("Initialize this rule revision before reconciliation")
@@ -67,12 +66,13 @@ def reconcile(db: sqlite3.Connection, rules: Rules, as_of: datetime | None = Non
         if previous and previous["fingerprint"] == digest:
             return dict(previous)
         now = utc(datetime.now(UTC))
-        _persist(db, cases, impacts, now)
         total = sum(i["amount_cents"] for i in impacts.values() if i["amount_cents"] is not None)
         db.execute("INSERT INTO revisions(fingerprint,cutoff,rule_version,batches_json,computed_at,"
-                   "exception_count,total_cents,delta_cents) VALUES (?,?,?,?,?,?,?,?)",
+                   "exception_count,total_cents,delta_cents,trigger_name) VALUES (?,?,?,?,?,?,?,?,?)",
                    (digest, cutoff, rules.version, json.dumps(snapshot["batches"]), now, len(cases),
-                    total, total - previous["total_cents"] if previous else None))
+                    total, total - previous["total_cents"] if previous else None, trigger))
+        revision = db.execute("SELECT last_insert_rowid()").fetchone()[0]
+        _persist(db, cases, impacts, now, revision)
         db.execute("INSERT INTO current_snapshot VALUES (1,?) ON CONFLICT DO UPDATE SET payload=excluded.payload",
                    (payload,))
         return dict(db.execute("SELECT * FROM revisions ORDER BY revision DESC LIMIT 1").fetchone())
@@ -83,4 +83,4 @@ def import_and_reconcile(source: str, file_bytes: bytes, filename: str, received
                          ) -> tuple[BatchResult, dict]:
     """Single-file workspace entry point. Recompute only after the import commits."""
     result = ingest(source, file_bytes, filename, received_at, db, rules)
-    return result, reconcile(db, rules, as_of)
+    return result, reconcile(db, rules, as_of, trigger=f"Import · {source} · {result.batch_id[:12]}")

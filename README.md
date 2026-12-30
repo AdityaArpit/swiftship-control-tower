@@ -2,7 +2,7 @@
 
 SwiftShip reconciles synthetic ERP orders, carrier events and invoices so operations and finance teams can investigate delivery failures and unsupported charges.
 
-**Gate 3 · Local operational application** — The Streamlit app opens a preloaded demo. No credentials, seed command or external API key are needed. Public deployment is pending authorization and signed-out verification. See the [deployment checklist](docs/DEPLOYMENT.md).
+**Gate 4 · Operational recovery** — The Streamlit app opens a preloaded demo. No credentials, seed command or external API key are needed. Public deployment is pending authorization and signed-out verification. See the [deployment checklist](docs/DEPLOYMENT.md).
 
 ![Command Center](docs/screenshots/overview.png)
 
@@ -15,6 +15,13 @@ SwiftShip reconciles synthetic ERP orders, carrier events and invoices so operat
 5. Use the sidebar to return to the demo, confirm a reset or change the reporting cutoff. Demo and custom data are isolated per session. Reloading or restarting may discard edits. Earlier cutoffs may predate all receipts.
 
 Read the computed [executive snapshot](docs/executive_snapshot.md) or inspect the [JSON evidence export](docs/executive_snapshot.json). All amounts represent synthetic detected exposure. Actual losses and verified recoveries are unmeasured.
+
+## Verify operational outcomes
+
+- In [Workbench](docs/screenshots/workflow.png), select INV-DUP, enter the basis for approval and approve the dispute. Check the [Recovery Center](docs/screenshots/recovery.png). The approval does not submit a dispute. Only record an external submission with a reference. Resolve the case to close operator follow-up and see why the detected charge remains.
+- In Data Hub → Quality, select BAD-DATE. [Review the original](docs/screenshots/replay.png) and try an invalid date. A preview writes nothing. Record a failed attempt explicitly. For this synthetic exercise, try 2026-12-01 with a correction note, then commit. The [comparison](docs/screenshots/replay-result.png) shows a newly visible overdue penalty.
+- In [Audit History](docs/screenshots/audit.png), search BAD-DATE to inspect the original evidence, correction and resulting revision. Download filtered events as JSON. Revisions contain summary amounts and input references, not complete historical evidence snapshots.
+- In [Failure Simulation](docs/screenshots/simulation.png), open a separate seeded workspace. Select Renamed ERP column, inspect the payload, run it twice and compare revisions. Scenarios accumulate in this workspace. Reset with confirmation to begin again. The fixed cutoff keeps generated records visible.
 
 ## Sample downloads
 
@@ -49,7 +56,7 @@ On Linux use python3.12 and activate with `source .venv/bin/activate`. Open the 
 - Tests use temporary databases and Streamlit AppTest. CI is configured for Linux. Browser verification remains a separate check.
 - Run `python -m scripts.generate_seed` to regenerate the six input files with seed 42. Expected cases are maintained separately. The demo command prints received, accepted, duplicate and quarantine counts. Exact repeats print the original counts and only add attempts.
 - The demo command reconciles the local workspace. The export command uses a fresh in-memory database with only committed synthetic files. It overwrites the two executive snapshot reports and includes a new processing timestamp.
-- Run `python -m pytest -q` for independent fixtures, SQL checks, scoped analytics and application journeys. Gate 3 local verification passed 70 tests. See the [command center roadmap](docs/PRODUCT_ENHANCEMENTS.md).
+- Run `python -m pytest -q` for independent fixtures, SQL checks, scoped analytics, transactional recovery and application journeys. See the [command center roadmap](docs/PRODUCT_ENHANCEMENTS.md).
 
 ## Backend integration
 

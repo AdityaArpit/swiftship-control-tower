@@ -7,6 +7,7 @@ import streamlit as st
 from src.communications import TEMPLATES, draft
 from src.diagnosis import diagnosis, usd
 from .shared import TYPES, header, link, queue, stamp
+from .recovery import workflow
 
 ss = st.session_state
 
@@ -110,6 +111,7 @@ def workbench(a, scope, rules):
         with st.expander("Read full diagnosis"):
             st.text(diagnosis(bundle))
         calculation(c)
+        workflow(a,c)
         evidence(bundle,rules)
         with st.expander("Original raw evidence"):
             st.json(bundle["raw"])
