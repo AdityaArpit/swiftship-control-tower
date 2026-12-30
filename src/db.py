@@ -1,0 +1,52 @@
+"""SQLite lifecycle for local and isolated demo databases."""
+
+import json
+import sqlite3
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Iterator
+
+from src.config import Rules
+
+SCHEMA = Path(__file__).with_name("schema.sql")
+
+
+@contextmanager
+def connection(path: Path | str) -> Iterator[sqlite3.Connection]:
+    """Close reliably. Callers use 'with db' for each write transaction."""
+    db = sqlite3.connect(path, timeout=10)
+    try:
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA foreign_keys = ON")
+        db.execute("PRAGMA recursive_triggers = ON")
+        yield db
+    finally:
+        db.close()
+
+
+def initialize(db: sqlite3.Connection, rules: Rules) -> None:
+    """Initialize an idle connection atomically and guard historical rule versions."""
+    if db.in_transaction:
+        raise RuntimeError("Bootstrap requires an idle database")
+    payload = json.dumps(rules.model_dump(mode="json"), sort_keys=True)
+    with db:
+        db.execute("BEGIN IMMEDIATE")
+        version = db.execute("PRAGMA user_version").fetchone()[0]
+        if version == 0:
+            # executescript would implicitly commit the active transaction.
+            statement = ""
+            for line in SCHEMA.read_text(encoding="utf-8").splitlines(keepends=True):
+                statement += line
+                if sqlite3.complete_statement(statement):
+                    db.execute(statement)
+                    statement = ""
+            if statement.strip():
+                raise ValueError("Incomplete SQL schema")
+        elif version != 1:
+            raise ValueError(f"Unsupported schema version {version}")
+        db.execute("INSERT INTO config_version(version, rules_json) VALUES (?, ?) "
+                   "ON CONFLICT(version) DO NOTHING", (rules.version, payload))
+        stored = db.execute("SELECT rules_json FROM config_version WHERE version = ?",
+                            (rules.version,)).fetchone()[0]
+        if stored != payload:
+            raise ValueError("Changed rules require a new version")

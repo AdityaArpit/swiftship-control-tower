@@ -1,0 +1,17 @@
+[theme]
+base = "light"
+primaryColor = "#0D9488"
+textColor = "#0F172A"
+backgroundColor = "#F8FAFC"
+secondaryBackgroundColor = "#EDF2F7"
+font = "sans serif"
+baseRadius = "small"
+redColor = "#DC2626"
+orangeColor = "#D97706"
+
+[theme.sidebar]
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#EDF2F7"
+
+[browser]
+gatherUsageStats = false

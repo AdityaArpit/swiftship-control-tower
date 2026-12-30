@@ -1,0 +1,31 @@
+version: demo-v1
+cohort_start: 2026-12-01
+cohort_end: 2026-12-30
+as_of: 2026-12-31T00:00:00Z
+source_timezone: UTC
+promise_day_end: "23:59:59"
+seed: 42
+carriers:
+  C01: Falcon Logistics
+  C02: BlueLine Freight
+  C03: SwiftMove
+  C04: ExpressLink
+fx_usd:
+  USD: "1.00"
+  EUR: "1.10"
+  GBP: "1.25"
+  INR: "0.012"
+penalty_rates:
+  Enterprise: "0.05"
+  Standard: "0.02"
+rounding: ROUND_HALF_UP
+invoice_tolerance_cents: 100
+cancellation_fee_cents: 0
+default_service: Freight
+stall_hours: 48
+receipt_hours: 24
+backlog_count: 5
+backlog_rate: "0.10"
+backlog_min_rows: 10
+max_file_bytes: 2097152
+max_rows: 5000

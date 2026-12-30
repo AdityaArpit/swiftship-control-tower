@@ -1,0 +1,17 @@
+/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage*
+*.db*
+*.sqlite*
+.env*
+.streamlit/secrets.toml
+*.pem
+*.key
+uploads/
+runtime/
+tmp/
+*.tmp
+*.log
+AntBox_Forward_Deployed_Engineer_Assignment.pdf
