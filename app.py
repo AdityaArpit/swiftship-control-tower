@@ -74,7 +74,6 @@ def sidebar(rules, cutoff):
                 st.button("Reset simulation",on_click=change,kwargs={"confirm":True})
             st.caption("Simulated cutoff · temporary session only")
             return
-        st.divider()
         st.caption("WORKSPACE")
         if ss.workspace == "Demo":
             st.button("Custom workspace", icon=":material/add:", on_click=switch, args=("Custom",), width="stretch")

@@ -1,75 +1,67 @@
 # SwiftShip Control Tower
 
-SwiftShip reconciles synthetic ERP orders, carrier events and invoices so operations and finance teams can investigate delivery failures and unsupported charges.
+SwiftShip’s operations team needs to see which shipments missed their promise, which invoices deserve a dispute and what to fix first. Control Tower brings synthetic ERP orders, tracking events and billing records into one investigation workspace.
 
-**Gate 5 · Operational intelligence** — The Streamlit app opens a preloaded demo. No credentials, seed command or external API key are needed. Public deployment is pending authorization and signed-out verification. See the [deployment checklist](docs/DEPLOYMENT.md).
+![Command Center](docs/screenshots/release-1440.png)
 
-![Command Center](docs/screenshots/overview.png)
+## What the demo shows
 
-## Explore the demo
+At 31 December 2026 00:00 UTC, **$731.01** in quantified exposure comprises $291.01 in disputable charges, $240 in assumed incurred penalties and $200 in potential exposure. Of 74 eligible orders, 3 breached SLA (4.05%). The 15 exceptions include 3 unquantified risks. Eight rejected rows remain available for review. Verified recovery is unavailable.
 
-1. Select a KPI, grouped action or priority row in Command Center. Compare allocated exposure by carrier, category and tier. Carrier and tier define the SLA population. Carrier alone limits the quarantine count.
-2. Search for ORD-004 in [Exception Workbench](docs/screenshots/workbench.png). Compare [source evidence](docs/screenshots/evidence.png) and inspect the shared penalty. Follow the shipment link for the [timeline](docs/screenshots/shipment.png).
-3. Open [Communications](docs/screenshots/communications.png) to review and download a dispute or customer update. SwiftShip sends nothing.
-4. Inspect [quarantine](docs/screenshots/quality.png) in Data Hub. Choose custom imports, preview each clean source file and commit one at a time. Review updated totals and batch history. Reimport a file to record a retry without duplicating money.
-5. Use the sidebar to return to the demo, confirm a reset or change the reporting cutoff. Demo and custom data are isolated per session. Reloading or restarting may discard edits. Earlier cutoffs may predate all receipts.
+| Priority | Allocated exposure | Next step |
+| --- | ---: | --- |
+| Dispute freight charges | $291.01 | Check the invoice pair and request a credit |
+| Investigate SLA breaches | $240.00 | Compare delivery evidence with promises |
+| Trace stalled shipments | $140.00 | Request current scans |
 
-Read the computed [executive snapshot](docs/executive_snapshot.md) or inspect the [JSON evidence export](docs/executive_snapshot.json). All amounts represent synthetic detected exposure. Actual losses and verified recoveries are unmeasured.
-
-## Verify operational outcomes
-
-- In [Workbench](docs/screenshots/workflow.png), select INV-DUP, enter the basis for approval and approve the dispute. Check the [Recovery Center](docs/screenshots/recovery.png). The approval does not submit a dispute. Only record an external submission with a reference. Resolve the case to close operator follow-up and see why the detected charge remains.
-- In Data Hub → Quality, select BAD-DATE. [Review the original](docs/screenshots/replay.png) and try an invalid date. A preview writes nothing. Record a failed attempt explicitly. For this synthetic exercise, try 2026-12-01 with a correction note, then commit. The [comparison](docs/screenshots/replay-result.png) shows a newly visible overdue penalty.
-- In [Audit History](docs/screenshots/audit.png), search BAD-DATE to inspect the original evidence, correction and resulting revision. Download filtered events as JSON. Revisions contain summary amounts and input references, not complete historical evidence snapshots.
-- In [Failure Simulation](docs/screenshots/simulation.png), open a separate seeded workspace. Select Renamed ERP column, inspect the payload, run it twice and compare revisions. Scenarios accumulate in this workspace. Reset with confirmation to begin again. The fixed cutoff keeps generated records visible.
-
-## Ask, investigate and report
-
-- In [Ops Assistant](docs/screenshots/assistant.png), try “Which carrier has the highest exposure?”, “Enterprise SLA breach rate”, “Latest event for ORD-004” or “Why was BAD-DATE rejected?”. Ask about a case directly from Workbench. Use [a dispute request](docs/screenshots/assistant-draft.png) to preview a message. Open Communications for a [data correction](docs/screenshots/communication.png), carrier trace, customer update, dispute, rejection or incident. Copy or download the text for human review.
-- The assistant recognizes bounded operational questions locally. It reads the current workspace on each question. A named carrier or tier overrides that filter for the answer. Give one exact identifier at a time. The last 12 exchanges stay with their session workspace. Ask again after corrections, approvals, imports or cutoff changes. The assistant cannot send messages or change records.
-- In Data Hub → [Incidents](docs/screenshots/incidents.png), compare expected receipts with the latest successful file for each source and tracking carrier. Unknown coverage has no recorded success. A stale receipt establishes a gap in synthetic files only. [Advance the simulation clock](docs/screenshots/stale.png) to see the gap, review an escalation, then restore the clock. The quarantine surge adds five invalid timestamps to the existing backlog.
-- In [Reports](docs/screenshots/reports.png), download financial components, exceptions, carrier performance and quarantine CSVs, audit and executive JSON, or the executive PDF. Sum only **allocated_cents**. Blank amounts represent unknown impact. Financial rows contain primary allocations only. SLA uses carrier and tier, quality uses carrier alone, and incidents and audit cover the workspace. Audit includes events across cutoffs and excludes notes and raw payloads.
-- Open the [scenario calculator](docs/screenshots/scenario.png) to model reductions by financial class. Its hypothetical result leaves all observed metrics, approval records and downloads unchanged.
-
-## Sample downloads
-
-| Source | Dirty demo | Clean fixture | Received | Accepted | Duplicates | Quarantined |
-|---|---|---|---:|---:|---:|---:|
-| ERP | [CSV](data/raw/orders.csv) | [CSV](data/clean/orders.csv) | 84 | 80 | 1 | 3 |
-| Tracking | [JSON](data/raw/tracking.json) | [JSON](data/clean/tracking.json) | 317 | 313 | 1 | 3 |
-| Billing | [CSV](data/raw/invoices.csv) | [CSV](data/clean/invoices.csv) | 103 | 100 | 1 | 2 |
-
-Counts describe the dirty demo. Billing includes 82 freight records and 18 refund claims. The clean set contains one on-time order, four tracking events and one matching bill. See [source schemas](docs/SOURCE_SCHEMAS.md) and [independent cases](data/expected_cases.json).
-
-Examples include shuffled events, repeated IDs, a conflicting webhook, invalid timestamps, missing identifiers and carrier, unknown tier and currency, malformed money, late deliveries, overdue and stalled shipments, a post-delivery contradiction, cancelled freight, duplicate billing, tolerance boundaries and unmatched records.
+The remaining $60 is unsupported freight. Each financial component has one primary case. ORD-004 is overdue and stalled, so its $2,000 order value at 5% contributes $100 once. The linked stall adds zero. Sum **allocated_cents** in reports. Missing amounts remain unknown.
 
 ## Run locally
 
-Use Python 3.12.10. In PowerShell from the repository root, run
+Use Python 3.12 with SQLite 3.37+ and JSON support. From the repository root:
 
-```powershell
-python3.12 -m venv .venv
+```sh
+python -m venv .venv
+# Windows PowerShell
 .\.venv\Scripts\Activate.ps1
+# Linux or macOS instead
+# source .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 python -m pip check
+python -m pytest -q
 python -m streamlit run app.py
 ```
 
-On Linux use python3.12 and activate with `source .venv/bin/activate`. Open the local URL printed by Streamlit. Runtime dependencies are in requirements.txt. The development manifest adds pytest.
+Open the local address printed by Streamlit. The app seeds itself. No accounts, API keys or separate database are required. **109 tests passed** in release verification. See the [requirements audit](docs/RELEASE.md) and [deployment guide](docs/DEPLOYMENT.md). Public access remains unverified.
 
-## Foundation
+## Try the reviewer journey
 
-- Optional CLI commands are `python -m scripts.bootstrap_demo --demo` and `python -m scripts.executive_snapshot`. The CLI database at runtime/demo.sqlite3 is independent of browser sessions.
-- SQLite uses strict tables, foreign keys on actual relationships, immutable evidence and audit rows, and distinct exposure keys. Increment the rule version when changing a policy.
-- Tests use temporary databases and Streamlit AppTest. CI is configured for Linux. Browser verification remains a separate check.
-- Run `python -m scripts.generate_seed` to regenerate the six input files with seed 42. Expected cases are maintained separately. The demo command prints received, accepted, duplicate and quarantine counts. Exact repeats print the original counts and only add attempts.
-- The demo command reconciles the local workspace. The export command uses a fresh in-memory database with only committed synthetic files. It overwrites the two executive snapshot reports and includes a new processing timestamp.
-- Run `python -m pytest -q` for independent fixtures, SQL checks, scoped analytics, transactional recovery and application journeys. See the [command center roadmap](docs/PRODUCT_ENHANCEMENTS.md).
+1. Filter Command Center to ExpressLink, Enterprise and billing overcharge. Reset filters, then open Exception Workbench and select INV-DUP. Compare ORD-012, tracking, the $100 contract and both invoices. The duplicate contributes its full $150.
+2. Review the carrier draft. Approve with a reason and inspect Recovery Center and Audit History. Approval leaves detected exposure unchanged. Communications also provides customer updates, carrier traces and correction requests. No messages are sent.
+3. In Data Hub → Quality, select BAD-DATE. Try the synthetic correction 2026-12-01, enter a basis and commit. The newly visible overdue order adds $40. Reset demo to restore the starting data.
+4. In Failure Simulation, try Renamed ERP column, Duplicate webhook twice and Stale receipts. Inspect the receipt gap in Data Hub → Incidents. This workspace is independent.
+5. Ask Ops Assistant “Latest event for ORD-004” or “Draft dispute INV-DUP”. Reports exports scoped CSV, JSON and PDF. The scenario calculator models hypothetical reductions only.
 
-## Backend integration
+![Case evidence](docs/screenshots/release-evidence.png)
+![Replay comparison](docs/screenshots/release-replay-result.png)
 
-Use `src.reconciliation.engine.import_and_reconcile` for incremental updates. For multiple source files call ingestion on each, then `reconcile(db, rules, as_of)` after commit. Construct a fresh `src.analytics.Analytics(db)` per revision or workflow change. Its summary, exceptions, top_actions and top_cases methods accept a Scope with carrier, tier and category. Use shipment(order_id) for the timeline and evidence(exception_id) for the case, raw rows and calculation. Keep raw payloads internal.
+## How it works
 
-For example, ORD-004 is overdue and stalled. Its Enterprise order value of $2,000 at 5% yields one $100 component. Both cases reference SLA:ORD-004. Filtering to stalls shows the linked amount but attributes no extra dollars to this case.
+```mermaid
+flowchart LR
+  A[ERP / tracking / billing] --> B[Parse and validate]
+  B --> C[(Session SQLite)]
+  B --> Q[Quarantine]
+  Q -->|Reviewed replay| B
+  C --> D[Reconcile and allocate cents]
+  D --> E[Shared analytics and evidence]
+  E --> F[Streamlit views / drafts / assistant / reports]
+  F -->|Operator decisions| G[Workflow and audit]
+  G --> C
+```
 
-See [business rules](docs/BUSINESS_RULES.md), [decisions](docs/DECISIONS.md), [product requirements](docs/PRD.md) and [technical contracts](docs/TRD.md). Use synthetic data only.
+[Dirty samples](data/raw) include 84 order rows, 317 tracking events and 103 billing rows including refund claims. Try the [clean samples](data/clean) in Custom workspace. Use synthetic data only. [Demo rules](docs/BUSINESS_RULES.md) define currency conversion, billing tolerance, tier penalties and the 48-hour stall threshold. These are assumptions. The scenario’s estimated monthly loss is not a measured result.
+
+## Limits
+
+Files are capped at 2 MiB and 5,000 rows. Session data can disappear on reload or restart. Receipts cannot establish live carrier connectivity. The assistant handles bounded read-only questions and draft preparation. There are no live integrations, verified cash receipts or production access controls. See [design decisions](docs/DECISIONS.md) and [source contracts](docs/SOURCE_SCHEMAS.md).
