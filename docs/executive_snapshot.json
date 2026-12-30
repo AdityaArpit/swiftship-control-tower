@@ -1,0 +1,1015 @@
+{
+  "basis": "Synthetic gross exposure. Actual losses, verified recovery and savings are unmeasured.",
+  "revision": {
+    "revision": 1,
+    "fingerprint": "58b18ff72bf297c988cac42df9ad9395f9e983b459d148bde955240eac9b0d67",
+    "cutoff": "2026-12-31T00:00:00.000000Z",
+    "rule_version": "demo-v1",
+    "computed_at": "2026-12-30T16:23:17.577181Z",
+    "exception_count": 15,
+    "total_cents": 73101,
+    "delta_cents": null,
+    "batches": [
+      "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b",
+      "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9",
+      "e623492cd58e26b0e4ec3a0e45ca0b163203af7af527485bf9cae187b45fe755"
+    ]
+  },
+  "records": {
+    "invoices": 100,
+    "orders": 80,
+    "tracking": 313
+  },
+  "summary": {
+    "exception_count": 15,
+    "total_risk_cents": 73101,
+    "unknown_count": 3,
+    "has_quantified": true,
+    "by_carrier_code": {
+      "C04": {
+        "exception_count": 5,
+        "total_risk_cents": 40000,
+        "unknown_count": 0,
+        "has_quantified": true
+      },
+      "C02": {
+        "exception_count": 3,
+        "total_risk_cents": 18101,
+        "unknown_count": 0,
+        "has_quantified": true
+      },
+      "C01": {
+        "exception_count": 4,
+        "total_risk_cents": 6000,
+        "unknown_count": 3,
+        "has_quantified": true
+      },
+      "C03": {
+        "exception_count": 3,
+        "total_risk_cents": 9000,
+        "unknown_count": 0,
+        "has_quantified": true
+      }
+    },
+    "by_tier": {
+      "Enterprise": {
+        "exception_count": 8,
+        "total_risk_cents": 58101,
+        "unknown_count": 0,
+        "has_quantified": true
+      },
+      "Unknown": {
+        "exception_count": 2,
+        "total_risk_cents": 6000,
+        "unknown_count": 1,
+        "has_quantified": true
+      },
+      "Standard": {
+        "exception_count": 5,
+        "total_risk_cents": 9000,
+        "unknown_count": 2,
+        "has_quantified": true
+      }
+    },
+    "by_type": {
+      "BILLING_OVERCHARGE": {
+        "exception_count": 5,
+        "total_risk_cents": 29101,
+        "unknown_count": 0,
+        "has_quantified": true
+      },
+      "SLA_BREACH": {
+        "exception_count": 3,
+        "total_risk_cents": 24000,
+        "unknown_count": 0,
+        "has_quantified": true
+      },
+      "STALLED_SHIPMENT": {
+        "exception_count": 3,
+        "total_risk_cents": 14000,
+        "unknown_count": 0,
+        "has_quantified": true
+      },
+      "ORPHAN_CONFLICT": {
+        "exception_count": 4,
+        "total_risk_cents": 6000,
+        "unknown_count": 3,
+        "has_quantified": true
+      }
+    },
+    "incurred_penalty_cents": 24000,
+    "disputable_charge_cents": 29101,
+    "potential_cents": 20000,
+    "cutoff": "2026-12-31T00:00:00.000000Z",
+    "rule_version": "demo-v1",
+    "identified_overcharge_cents": 29101,
+    "verified_recovery_cents": null,
+    "sla": {
+      "numerator": 3,
+      "denominator": 74,
+      "percent": "4.05"
+    },
+    "sla_by_tier": {
+      "Enterprise": {
+        "numerator": 2,
+        "denominator": 37,
+        "percent": "5.41"
+      },
+      "Standard": {
+        "numerator": 1,
+        "denominator": 37,
+        "percent": "2.70"
+      }
+    },
+    "stalled_count": 3,
+    "quarantine_open_count": 8,
+    "failed_files": 0,
+    "visible_orders": 80,
+    "orders_with_tracking": 79,
+    "orders_with_freight": 80
+  },
+  "actions": [
+    {
+      "action": "billing",
+      "title": "Dispute freight charges",
+      "owner": "Finance",
+      "next_step": "Verify the contract and request corrected invoices.",
+      "exception_count": 5,
+      "total_risk_cents": 29101,
+      "unknown_count": 0,
+      "has_quantified": true,
+      "carriers": [
+        "C02",
+        "C03",
+        "C04"
+      ],
+      "exception_ids": [
+        "BILL:INV-DUP:DUPLICATE_CHARGE",
+        "BILL:INV-010:CANCELLED_BILL",
+        "BILL:INV-012:ABOVE_RATE",
+        "BILL:INV-015:ABOVE_RATE",
+        "BILL:INV-014:ABOVE_RATE"
+      ]
+    },
+    {
+      "action": "sla",
+      "title": "Investigate SLA breaches",
+      "owner": "Operations",
+      "next_step": "Review promised and actual times and escalate overdue orders.",
+      "exception_count": 3,
+      "total_risk_cents": 24000,
+      "unknown_count": 0,
+      "has_quantified": true,
+      "carriers": [
+        "C02",
+        "C03",
+        "C04"
+      ],
+      "exception_ids": [
+        "SLA:ORD-002",
+        "SLA:ORD-004",
+        "SLA:ORD-003"
+      ]
+    },
+    {
+      "action": "recovery",
+      "title": "Trace stalled shipments",
+      "owner": "Operations",
+      "next_step": "Request a current carrier scan and confirm shipment status.",
+      "exception_count": 3,
+      "total_risk_cents": 14000,
+      "unknown_count": 0,
+      "has_quantified": true,
+      "carriers": [
+        "C03",
+        "C04"
+      ],
+      "exception_ids": [
+        "STALL:ORD-008",
+        "STALL:ORD-007",
+        "STALL:ORD-004"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "diagnosis": "BILL:INV-DUP:DUPLICATE_CHARGE · Additional freight bill after INV-012 · $150.00 allocated. ORD-012 (Enterprise) promised 2026-12-20T12:00:00.000000Z. Verified delivery 2026-12-19T12:00:00.000000Z. Contract $100.00. Latest credible scan E-012-4 Delivered at 2026-12-19T12:00:00.000000Z. INV-012 Freight $150.00 issued 2026-12-26T00:00:00.000000Z. INV-DUP Freight $150.00 issued 2026-12-27T00:00:00.000000Z. The one-bill rule assigns the entire $150.00 second charge to this case without adding a second rate difference. Verify the contract and request corrected invoices.",
+      "evidence": {
+        "case": {
+          "exception_id": "BILL:INV-DUP:DUPLICATE_CHARGE",
+          "type": "BILLING_OVERCHARGE",
+          "subtype": "DUPLICATE_CHARGE",
+          "order_id": "ORD-012",
+          "carrier_code": "C04",
+          "tier": "Enterprise",
+          "severity": "High",
+          "detected_state": "PRESENT",
+          "workflow_state": "OPEN",
+          "first_detected_at": "2026-12-30T16:23:17.577181Z",
+          "last_seen_at": "2026-12-30T16:23:17.577181Z",
+          "suggested_owner": "Finance",
+          "suggested_action": "Verify the contract and request corrected invoices.",
+          "rule_version": "demo-v1",
+          "exposure_key": "FREIGHT:INV-DUP",
+          "amount_cents": 15000,
+          "primary_exception_id": "BILL:INV-DUP:DUPLICATE_CHARGE",
+          "component_class": "DISPUTABLE_CHARGE",
+          "facts": {
+            "record": "INV-DUP",
+            "reason": "Additional freight bill after INV-012",
+            "cutoff": "2026-12-31T00:00:00.000000Z",
+            "key": "FREIGHT:INV-DUP",
+            "action": "billing",
+            "title": "Dispute freight charges",
+            "state": {
+              "actual_delivery": "2026-12-19T12:00:00.000000Z",
+              "status_conflict": null,
+              "status": "Delivered",
+              "eligible": true,
+              "breached": false,
+              "stalled": false,
+              "latest": {
+                "event_id": "E-012-4",
+                "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:141",
+                "order_id": "ORD-012",
+                "carrier_code": "C04",
+                "status": "Delivered",
+                "occurred_at": "2026-12-19T12:00:00.000000Z",
+                "received_at": "2026-12-19T12:00:00.000000Z",
+                "location": null,
+                "message": null
+              },
+              "missing_tracking": false,
+              "elapsed": "11 days, 12:00:00",
+              "lateness": null
+            }
+          },
+          "calculation": {
+            "formula": "full invoice amount_cents",
+            "invoice_id": "INV-DUP",
+            "primary_invoice": "INV-012",
+            "amount_cents": 15000,
+            "currency": "USD",
+            "original_amount": "USD 150.00",
+            "fx": "1.00",
+            "contracted_rate_cents": 10000,
+            "difference_cents": 5000,
+            "tolerance_cents": 100,
+            "issued_at": "2026-12-27T00:00:00.000000Z",
+            "reason": "Additional freight bill after INV-012",
+            "rule_version": "demo-v1",
+            "raw_ids": [
+              "e623492cd58e26b0e4ec3a0e45ca0b163203af7af527485bf9cae187b45fe755:12",
+              "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:73",
+              "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:25",
+              "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:92",
+              "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:141",
+              "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b:12",
+              "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b:81"
+            ],
+            "associated": [
+              "BILL:INV-DUP:DUPLICATE_CHARGE"
+            ],
+            "origin": "INV-DUP",
+            "order_id": "ORD-012"
+          },
+          "evidence": [
+            "e623492cd58e26b0e4ec3a0e45ca0b163203af7af527485bf9cae187b45fe755:12",
+            "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:73",
+            "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:25",
+            "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:92",
+            "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:141",
+            "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b:12",
+            "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b:81"
+          ],
+          "action": "billing",
+          "shared": false,
+          "allocated_cents": 15000
+        },
+        "collisions": [],
+        "invoices": [
+          {
+            "amount_cents": 15000,
+            "billing_status": "Issued",
+            "carrier_code": "C04",
+            "charge_type": "Freight",
+            "claim_reference": null,
+            "currency": "USD",
+            "fx": "1.00",
+            "invoice_id": "INV-012",
+            "issued_at": "2026-12-26T00:00:00.000000Z",
+            "order_id": "ORD-012",
+            "original_amount": "USD 150.00",
+            "raw_id": "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b:12",
+            "rule_version": "demo-v1",
+            "service": "Freight",
+            "shipment_id": "S-012"
+          },
+          {
+            "amount_cents": 15000,
+            "billing_status": "Issued",
+            "carrier_code": "C04",
+            "charge_type": "Freight",
+            "claim_reference": null,
+            "currency": "USD",
+            "fx": "1.00",
+            "invoice_id": "INV-DUP",
+            "issued_at": "2026-12-27T00:00:00.000000Z",
+            "order_id": "ORD-012",
+            "original_amount": "USD 150.00",
+            "raw_id": "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b:81",
+            "rule_version": "demo-v1",
+            "service": "Freight",
+            "shipment_id": "S-012"
+          }
+        ],
+        "order": {
+          "cancelled_at": null,
+          "carrier_code": "C04",
+          "contracted_rate_cents": 10000,
+          "created_at": "2026-12-01T00:00:00.000000Z",
+          "customer_id": "AC-12",
+          "customer_name": "Demo Partner 12",
+          "customer_tier": "Enterprise",
+          "order_id": "ORD-012",
+          "order_status": "Active",
+          "order_value_cents": 200000,
+          "original_rate": "100",
+          "original_value": "2000",
+          "promised_at": "2026-12-20T12:00:00.000000Z",
+          "rate_currency": "USD",
+          "rate_fx": "1.00",
+          "raw_id": "e623492cd58e26b0e4ec3a0e45ca0b163203af7af527485bf9cae187b45fe755:12",
+          "rule_version": "demo-v1",
+          "service": "Freight",
+          "shipment_id": "S-012",
+          "value_currency": "USD",
+          "value_fx": "1.00"
+        },
+        "state": {
+          "actual_delivery": "2026-12-19T12:00:00.000000Z",
+          "breached": false,
+          "elapsed": "11 days, 12:00:00",
+          "eligible": true,
+          "lateness": null,
+          "latest": {
+            "carrier_code": "C04",
+            "event_id": "E-012-4",
+            "location": null,
+            "message": null,
+            "occurred_at": "2026-12-19T12:00:00.000000Z",
+            "order_id": "ORD-012",
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:141",
+            "received_at": "2026-12-19T12:00:00.000000Z",
+            "status": "Delivered"
+          },
+          "missing_tracking": false,
+          "stalled": false,
+          "status": "Delivered",
+          "status_conflict": null
+        },
+        "tracking": [
+          {
+            "carrier_code": "C04",
+            "event_id": "E-012-1",
+            "location": null,
+            "message": null,
+            "occurred_at": "2026-12-05T08:00:00.000000Z",
+            "order_id": "ORD-012",
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:73",
+            "received_at": "2026-12-05T08:00:00.000000Z",
+            "status": "PickedUp"
+          },
+          {
+            "carrier_code": "C04",
+            "event_id": "E-012-2",
+            "location": null,
+            "message": null,
+            "occurred_at": "2026-12-10T08:00:00.000000Z",
+            "order_id": "ORD-012",
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:25",
+            "received_at": "2026-12-10T08:00:00.000000Z",
+            "status": "InTransit"
+          },
+          {
+            "carrier_code": "C04",
+            "event_id": "E-012-3",
+            "location": null,
+            "message": null,
+            "occurred_at": "2026-12-18T12:00:00.000000Z",
+            "order_id": "ORD-012",
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:92",
+            "received_at": "2026-12-18T12:00:00.000000Z",
+            "status": "OutForDelivery"
+          },
+          {
+            "carrier_code": "C04",
+            "event_id": "E-012-4",
+            "location": null,
+            "message": null,
+            "occurred_at": "2026-12-19T12:00:00.000000Z",
+            "order_id": "ORD-012",
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:141",
+            "received_at": "2026-12-19T12:00:00.000000Z",
+            "status": "Delivered"
+          }
+        ],
+        "raw": [
+          {
+            "raw_id": "e623492cd58e26b0e4ec3a0e45ca0b163203af7af527485bf9cae187b45fe755:12",
+            "batch_id": "e623492cd58e26b0e4ec3a0e45ca0b163203af7af527485bf9cae187b45fe755",
+            "row_index": 12,
+            "source": "orders",
+            "original_payload": "{\"order_id\": \"ORD-012\", \"customer_id\": \"AC-12\", \"customer_name\": \"Demo Partner 12\", \"customer_tier\": \"Enterprise\", \"carrier_code\": \"C04\", \"shipment_id\": \"S-012\", \"order_value\": \"2000\", \"currency\": \"USD\", \"contracted_rate\": \"100\", \"created_at\": \"2026-12-01\", \"promised_delivery_date\": \"20/12/2026 12:00:00\", \"order_status\": \"Active\", \"cancelled_at\": \"\"}",
+            "payload_hash": "e0c2f4abdb13d26cacb62cc0c8e73288b0589458fc9bbea3661a9dfd3004af04",
+            "source_record_id": "ORD-012",
+            "disposition": "ACCEPTED",
+            "reason_code": null
+          },
+          {
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:73",
+            "batch_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9",
+            "row_index": 73,
+            "source": "tracking",
+            "original_payload": "{\"event_id\": \"E-012-1\", \"order_id\": \"ORD-012\", \"carrier_code\": \"C04\", \"status\": \"PickedUp\", \"occurred_at\": \"2026-12-05 08:00:00\", \"received_at\": \"2026-12-05 08:00:00\"}",
+            "payload_hash": "b286b595d9ac75925491074246a3234ffa5839b02dfc56767682e06b96c44eb3",
+            "source_record_id": "E-012-1",
+            "disposition": "ACCEPTED",
+            "reason_code": null
+          },
+          {
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:25",
+            "batch_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9",
+            "row_index": 25,
+            "source": "tracking",
+            "original_payload": "{\"event_id\": \"E-012-2\", \"order_id\": \"ORD-012\", \"carrier_code\": \"C04\", \"status\": \"InTransit\", \"occurred_at\": \"2026-12-10T08:00:00Z\", \"received_at\": \"2026-12-10T08:00:00Z\"}",
+            "payload_hash": "a9e6a9b955a5272e6b4779d52593a84d3d89dab8f94db822a0398cf20324965e",
+            "source_record_id": "E-012-2",
+            "disposition": "ACCEPTED",
+            "reason_code": null
+          },
+          {
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:92",
+            "batch_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9",
+            "row_index": 92,
+            "source": "tracking",
+            "original_payload": "{\"event_id\": \"E-012-3\", \"order_id\": \"ORD-012\", \"carrier_code\": \"C04\", \"status\": \"OutForDelivery\", \"occurred_at\": \"2026-12-18T12:00:00Z\", \"received_at\": \"2026-12-18T12:00:00Z\"}",
+            "payload_hash": "328df194db6ff04cc3998502ba3185316a761beea7a8413e2a201b21b1524f5b",
+            "source_record_id": "E-012-3",
+            "disposition": "ACCEPTED",
+            "reason_code": null
+          },
+          {
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:141",
+            "batch_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9",
+            "row_index": 141,
+            "source": "tracking",
+            "original_payload": "{\"event_id\": \"E-012-4\", \"order_id\": \"ORD-012\", \"carrier_code\": \"C04\", \"status\": \"Delivered\", \"occurred_at\": \"2026-12-19T12:00:00Z\", \"received_at\": \"2026-12-19T12:00:00Z\"}",
+            "payload_hash": "884049199ff6b0a497e10d40a70310cb401098adca5de4d3953bd42598d2394e",
+            "source_record_id": "E-012-4",
+            "disposition": "ACCEPTED",
+            "reason_code": null
+          },
+          {
+            "raw_id": "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b:12",
+            "batch_id": "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b",
+            "row_index": 12,
+            "source": "invoices",
+            "original_payload": "{\"invoice_id\": \"INV-012\", \"order_id\": \"ORD-012\", \"shipment_id\": \"S-012\", \"carrier_code\": \"C04\", \"amount\": \"USD 150.00\", \"currency\": \"USD\", \"charge_type\": \"Freight\", \"issued_at\": \"2026-12-26\", \"billing_status\": \"Issued\"}",
+            "payload_hash": "2cb72804cee2ef8e4c4c600e915397ddee7ab8757ae768b527f08e42bbf60ff3",
+            "source_record_id": "INV-012",
+            "disposition": "ACCEPTED",
+            "reason_code": null
+          },
+          {
+            "raw_id": "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b:81",
+            "batch_id": "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b",
+            "row_index": 81,
+            "source": "invoices",
+            "original_payload": "{\"invoice_id\": \"INV-DUP\", \"order_id\": \"ORD-012\", \"shipment_id\": \"S-012\", \"carrier_code\": \"C04\", \"amount\": \"USD 150.00\", \"currency\": \"USD\", \"charge_type\": \"Freight\", \"issued_at\": \"2026-12-27\", \"billing_status\": \"Issued\"}",
+            "payload_hash": "007b3b32873828518889961c69da7f7898c0c045b287c07c4b32c0cb792d4307",
+            "source_record_id": "INV-DUP",
+            "disposition": "ACCEPTED",
+            "reason_code": null
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "diagnosis": "SLA:ORD-002 · Delivered after the promise · $100.00 allocated. ORD-002 (Enterprise) promised 2026-12-20T12:00:00.000000Z. Verified delivery 2026-12-21T13:00:00.000000Z. Contract $100.00. Latest credible scan E-002-4 Delivered at 2026-12-21T13:00:00.000000Z. INV-002 Freight $100.00 issued 2026-12-26T00:00:00.000000Z. $2,000.00 × 5% = $100.00 under the demo contract. Review promised and actual times and escalate overdue orders.",
+      "evidence": {
+        "case": {
+          "exception_id": "SLA:ORD-002",
+          "type": "SLA_BREACH",
+          "subtype": "LATE",
+          "order_id": "ORD-002",
+          "carrier_code": "C02",
+          "tier": "Enterprise",
+          "severity": "High",
+          "detected_state": "PRESENT",
+          "workflow_state": "OPEN",
+          "first_detected_at": "2026-12-30T16:23:17.577181Z",
+          "last_seen_at": "2026-12-30T16:23:17.577181Z",
+          "suggested_owner": "Operations",
+          "suggested_action": "Review promised and actual times and escalate overdue orders.",
+          "rule_version": "demo-v1",
+          "exposure_key": "SLA:ORD-002",
+          "amount_cents": 10000,
+          "primary_exception_id": "SLA:ORD-002",
+          "component_class": "INCURRED_PENALTY",
+          "facts": {
+            "record": "ORD-002",
+            "reason": "Delivered after the promise",
+            "cutoff": "2026-12-31T00:00:00.000000Z",
+            "key": "SLA:ORD-002",
+            "action": "sla",
+            "title": "Investigate SLA breaches",
+            "state": {
+              "actual_delivery": "2026-12-21T13:00:00.000000Z",
+              "status_conflict": null,
+              "status": "Delivered",
+              "eligible": true,
+              "breached": true,
+              "stalled": false,
+              "latest": {
+                "event_id": "E-002-4",
+                "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:62",
+                "order_id": "ORD-002",
+                "carrier_code": "C02",
+                "status": "Delivered",
+                "occurred_at": "2026-12-21T13:00:00.000000Z",
+                "received_at": "2026-12-21T13:00:00.000000Z",
+                "location": null,
+                "message": null
+              },
+              "missing_tracking": false,
+              "elapsed": "9 days, 11:00:00",
+              "lateness": "1 day, 1:00:00"
+            }
+          },
+          "calculation": {
+            "formula": "round_half_up(order_value_cents × tier_rate)",
+            "order_value_cents": 200000,
+            "tier_rate": "0.05",
+            "fx": "1.00",
+            "original_value": "2000",
+            "currency": "USD",
+            "reason": "Delivered after the promise",
+            "rule_version": "demo-v1",
+            "raw_ids": [
+              "e623492cd58e26b0e4ec3a0e45ca0b163203af7af527485bf9cae187b45fe755:2",
+              "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:23",
+              "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:296",
+              "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:60",
+              "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:62",
+              "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b:2"
+            ],
+            "associated": [
+              "SLA:ORD-002"
+            ],
+            "origin": "ORD-002",
+            "order_id": "ORD-002"
+          },
+          "evidence": [
+            "e623492cd58e26b0e4ec3a0e45ca0b163203af7af527485bf9cae187b45fe755:2",
+            "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:23",
+            "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:296",
+            "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:60",
+            "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:62",
+            "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b:2"
+          ],
+          "action": "sla",
+          "shared": false,
+          "allocated_cents": 10000
+        },
+        "collisions": [],
+        "invoices": [
+          {
+            "amount_cents": 10000,
+            "billing_status": "Issued",
+            "carrier_code": "C02",
+            "charge_type": "Freight",
+            "claim_reference": null,
+            "currency": "USD",
+            "fx": "1.00",
+            "invoice_id": "INV-002",
+            "issued_at": "2026-12-26T00:00:00.000000Z",
+            "order_id": "ORD-002",
+            "original_amount": "100",
+            "raw_id": "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b:2",
+            "rule_version": "demo-v1",
+            "service": "Freight",
+            "shipment_id": "S-002"
+          }
+        ],
+        "order": {
+          "cancelled_at": null,
+          "carrier_code": "C02",
+          "contracted_rate_cents": 10000,
+          "created_at": "2026-12-01T00:00:00.000000Z",
+          "customer_id": "AC-2",
+          "customer_name": "Demo Partner 2",
+          "customer_tier": "Enterprise",
+          "order_id": "ORD-002",
+          "order_status": "Active",
+          "order_value_cents": 200000,
+          "original_rate": "100",
+          "original_value": "2000",
+          "promised_at": "2026-12-20T12:00:00.000000Z",
+          "rate_currency": "USD",
+          "rate_fx": "1.00",
+          "raw_id": "e623492cd58e26b0e4ec3a0e45ca0b163203af7af527485bf9cae187b45fe755:2",
+          "rule_version": "demo-v1",
+          "service": "Freight",
+          "shipment_id": "S-002",
+          "value_currency": "USD",
+          "value_fx": "1.00"
+        },
+        "state": {
+          "actual_delivery": "2026-12-21T13:00:00.000000Z",
+          "breached": true,
+          "elapsed": "9 days, 11:00:00",
+          "eligible": true,
+          "lateness": "1 day, 1:00:00",
+          "latest": {
+            "carrier_code": "C02",
+            "event_id": "E-002-4",
+            "location": null,
+            "message": null,
+            "occurred_at": "2026-12-21T13:00:00.000000Z",
+            "order_id": "ORD-002",
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:62",
+            "received_at": "2026-12-21T13:00:00.000000Z",
+            "status": "Delivered"
+          },
+          "missing_tracking": false,
+          "stalled": false,
+          "status": "Delivered",
+          "status_conflict": null
+        },
+        "tracking": [
+          {
+            "carrier_code": "C02",
+            "event_id": "E-002-1",
+            "location": null,
+            "message": null,
+            "occurred_at": "2026-12-05T08:00:00.000000Z",
+            "order_id": "ORD-002",
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:23",
+            "received_at": "2026-12-05T08:00:00.000000Z",
+            "status": "PickedUp"
+          },
+          {
+            "carrier_code": "C02",
+            "event_id": "E-002-2",
+            "location": null,
+            "message": null,
+            "occurred_at": "2026-12-10T08:00:00.000000Z",
+            "order_id": "ORD-002",
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:296",
+            "received_at": "2026-12-10T08:00:00.000000Z",
+            "status": "InTransit"
+          },
+          {
+            "carrier_code": "C02",
+            "event_id": "E-002-3",
+            "location": null,
+            "message": null,
+            "occurred_at": "2026-12-18T12:00:00.000000Z",
+            "order_id": "ORD-002",
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:60",
+            "received_at": "2026-12-18T12:00:00.000000Z",
+            "status": "OutForDelivery"
+          },
+          {
+            "carrier_code": "C02",
+            "event_id": "E-002-4",
+            "location": null,
+            "message": null,
+            "occurred_at": "2026-12-21T13:00:00.000000Z",
+            "order_id": "ORD-002",
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:62",
+            "received_at": "2026-12-21T13:00:00.000000Z",
+            "status": "Delivered"
+          }
+        ],
+        "raw": [
+          {
+            "raw_id": "e623492cd58e26b0e4ec3a0e45ca0b163203af7af527485bf9cae187b45fe755:2",
+            "batch_id": "e623492cd58e26b0e4ec3a0e45ca0b163203af7af527485bf9cae187b45fe755",
+            "row_index": 2,
+            "source": "orders",
+            "original_payload": "{\"order_id\": \"ORD-002\", \"customer_id\": \"AC-2\", \"customer_name\": \"Demo Partner 2\", \"customer_tier\": \"Enterprise\", \"carrier_code\": \"C02\", \"shipment_id\": \"S-002\", \"order_value\": \"2000\", \"currency\": \"USD\", \"contracted_rate\": \"100\", \"created_at\": \"2026-12-01\", \"promised_delivery_date\": \"20/12/2026 12:00:00\", \"order_status\": \"Active\", \"cancelled_at\": \"\"}",
+            "payload_hash": "0b191354ca70a3eb853cc650a569ac137b57a8770240134e2a5af700f1792c8d",
+            "source_record_id": "ORD-002",
+            "disposition": "ACCEPTED",
+            "reason_code": null
+          },
+          {
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:23",
+            "batch_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9",
+            "row_index": 23,
+            "source": "tracking",
+            "original_payload": "{\"event_id\": \"E-002-1\", \"order_id\": \"ORD-002\", \"carrier_code\": \"C02\", \"status\": \"PickedUp\", \"occurred_at\": \"2026-12-05 08:00:00\", \"received_at\": \"2026-12-05 08:00:00\"}",
+            "payload_hash": "2a956a809842cf99a153446be8583df76b59e5d210d5efbb0730aa5f5dcd51a9",
+            "source_record_id": "E-002-1",
+            "disposition": "ACCEPTED",
+            "reason_code": null
+          },
+          {
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:296",
+            "batch_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9",
+            "row_index": 296,
+            "source": "tracking",
+            "original_payload": "{\"event_id\": \"E-002-2\", \"order_id\": \"ORD-002\", \"carrier_code\": \"C02\", \"status\": \"InTransit\", \"occurred_at\": \"2026-12-10T08:00:00Z\", \"received_at\": \"2026-12-10T08:00:00Z\"}",
+            "payload_hash": "c8ecef3580e34477d5d04874fe50fdf776a54820d6817363679a0d2dee57c635",
+            "source_record_id": "E-002-2",
+            "disposition": "ACCEPTED",
+            "reason_code": null
+          },
+          {
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:60",
+            "batch_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9",
+            "row_index": 60,
+            "source": "tracking",
+            "original_payload": "{\"event_id\": \"E-002-3\", \"order_id\": \"ORD-002\", \"carrier_code\": \"C02\", \"status\": \"OutForDelivery\", \"occurred_at\": \"2026-12-18T12:00:00Z\", \"received_at\": \"2026-12-18T12:00:00Z\"}",
+            "payload_hash": "6f63306bad3040f401a326337cfaa2dec2870c14a96ca8bd67776932472aba9e",
+            "source_record_id": "E-002-3",
+            "disposition": "ACCEPTED",
+            "reason_code": null
+          },
+          {
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:62",
+            "batch_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9",
+            "row_index": 62,
+            "source": "tracking",
+            "original_payload": "{\"event_id\": \"E-002-4\", \"order_id\": \"ORD-002\", \"carrier_code\": \"C02\", \"status\": \"Delivered\", \"occurred_at\": \"2026-12-21T15:00:00+02:00\", \"received_at\": \"2026-12-21T15:00:00+02:00\"}",
+            "payload_hash": "16413166c99ce860469db59f700e25b184b278017b8d0d84bf73f2787a9ad740",
+            "source_record_id": "E-002-4",
+            "disposition": "ACCEPTED",
+            "reason_code": null
+          },
+          {
+            "raw_id": "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b:2",
+            "batch_id": "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b",
+            "row_index": 2,
+            "source": "invoices",
+            "original_payload": "{\"invoice_id\": \"INV-002\", \"order_id\": \"ORD-002\", \"shipment_id\": \"S-002\", \"carrier_code\": \"C02\", \"amount\": \"100\", \"currency\": \"USD\", \"charge_type\": \"Freight\", \"issued_at\": \"2026-12-26\", \"billing_status\": \"Issued\"}",
+            "payload_hash": "8a71c4bbdddafdfa960694f9582768df03a3c68e3e87077bab691f07ea186352",
+            "source_record_id": "INV-002",
+            "disposition": "ACCEPTED",
+            "reason_code": null
+          }
+        ],
+        "missing": []
+      }
+    },
+    {
+      "diagnosis": "SLA:ORD-004 · Promise passed without verified delivery · $100.00 allocated. ORD-004 (Enterprise) promised 2026-12-20T12:00:00.000000Z. Verified delivery unavailable. Contract $100.00. Latest credible scan E-004-3 Delayed at 2026-12-22T10:00:00.000000Z. INV-004 Freight $100.00 issued 2026-12-26T00:00:00.000000Z. $2,000.00 × 5% = $100.00 under the demo contract. Review promised and actual times and escalate overdue orders.",
+      "evidence": {
+        "case": {
+          "exception_id": "SLA:ORD-004",
+          "type": "SLA_BREACH",
+          "subtype": "OVERDUE",
+          "order_id": "ORD-004",
+          "carrier_code": "C04",
+          "tier": "Enterprise",
+          "severity": "High",
+          "detected_state": "PRESENT",
+          "workflow_state": "OPEN",
+          "first_detected_at": "2026-12-30T16:23:17.577181Z",
+          "last_seen_at": "2026-12-30T16:23:17.577181Z",
+          "suggested_owner": "Operations",
+          "suggested_action": "Review promised and actual times and escalate overdue orders.",
+          "rule_version": "demo-v1",
+          "exposure_key": "SLA:ORD-004",
+          "amount_cents": 10000,
+          "primary_exception_id": "SLA:ORD-004",
+          "component_class": "INCURRED_PENALTY",
+          "facts": {
+            "record": "ORD-004",
+            "reason": "Promise passed without verified delivery",
+            "cutoff": "2026-12-31T00:00:00.000000Z",
+            "key": "SLA:ORD-004",
+            "action": "sla",
+            "title": "Investigate SLA breaches",
+            "state": {
+              "actual_delivery": null,
+              "status_conflict": null,
+              "status": "Delayed",
+              "eligible": true,
+              "breached": true,
+              "stalled": true,
+              "latest": {
+                "event_id": "E-004-3",
+                "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:137",
+                "order_id": "ORD-004",
+                "carrier_code": "C04",
+                "status": "Delayed",
+                "occurred_at": "2026-12-22T10:00:00.000000Z",
+                "received_at": "2026-12-22T10:00:00.000000Z",
+                "location": null,
+                "message": null
+              },
+              "missing_tracking": false,
+              "elapsed": "8 days, 14:00:00",
+              "lateness": "10 days, 12:00:00"
+            }
+          },
+          "calculation": {
+            "formula": "round_half_up(order_value_cents × tier_rate)",
+            "order_value_cents": 200000,
+            "tier_rate": "0.05",
+            "fx": "1.00",
+            "original_value": "2000",
+            "currency": "USD",
+            "reason": "Promise passed without verified delivery",
+            "rule_version": "demo-v1",
+            "raw_ids": [
+              "e623492cd58e26b0e4ec3a0e45ca0b163203af7af527485bf9cae187b45fe755:4",
+              "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:162",
+              "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:186",
+              "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:137",
+              "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b:4"
+            ],
+            "associated": [
+              "SLA:ORD-004",
+              "STALL:ORD-004"
+            ],
+            "origin": "ORD-004",
+            "order_id": "ORD-004"
+          },
+          "evidence": [
+            "e623492cd58e26b0e4ec3a0e45ca0b163203af7af527485bf9cae187b45fe755:4",
+            "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:162",
+            "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:186",
+            "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:137",
+            "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b:4"
+          ],
+          "action": "sla",
+          "shared": false,
+          "allocated_cents": 10000
+        },
+        "collisions": [],
+        "invoices": [
+          {
+            "amount_cents": 10000,
+            "billing_status": "Issued",
+            "carrier_code": "C04",
+            "charge_type": "Freight",
+            "claim_reference": null,
+            "currency": "USD",
+            "fx": "1.00",
+            "invoice_id": "INV-004",
+            "issued_at": "2026-12-26T00:00:00.000000Z",
+            "order_id": "ORD-004",
+            "original_amount": "100",
+            "raw_id": "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b:4",
+            "rule_version": "demo-v1",
+            "service": "Freight",
+            "shipment_id": "S-004"
+          }
+        ],
+        "order": {
+          "cancelled_at": null,
+          "carrier_code": "C04",
+          "contracted_rate_cents": 10000,
+          "created_at": "2026-12-01T00:00:00.000000Z",
+          "customer_id": "AC-4",
+          "customer_name": "Demo Partner 4",
+          "customer_tier": "Enterprise",
+          "order_id": "ORD-004",
+          "order_status": "Active",
+          "order_value_cents": 200000,
+          "original_rate": "100",
+          "original_value": "2000",
+          "promised_at": "2026-12-20T12:00:00.000000Z",
+          "rate_currency": "USD",
+          "rate_fx": "1.00",
+          "raw_id": "e623492cd58e26b0e4ec3a0e45ca0b163203af7af527485bf9cae187b45fe755:4",
+          "rule_version": "demo-v1",
+          "service": "Freight",
+          "shipment_id": "S-004",
+          "value_currency": "USD",
+          "value_fx": "1.00"
+        },
+        "state": {
+          "actual_delivery": null,
+          "breached": true,
+          "elapsed": "8 days, 14:00:00",
+          "eligible": true,
+          "lateness": "10 days, 12:00:00",
+          "latest": {
+            "carrier_code": "C04",
+            "event_id": "E-004-3",
+            "location": null,
+            "message": null,
+            "occurred_at": "2026-12-22T10:00:00.000000Z",
+            "order_id": "ORD-004",
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:137",
+            "received_at": "2026-12-22T10:00:00.000000Z",
+            "status": "Delayed"
+          },
+          "missing_tracking": false,
+          "stalled": true,
+          "status": "Delayed",
+          "status_conflict": null
+        },
+        "tracking": [
+          {
+            "carrier_code": "C04",
+            "event_id": "E-004-1",
+            "location": null,
+            "message": null,
+            "occurred_at": "2026-12-05T08:00:00.000000Z",
+            "order_id": "ORD-004",
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:162",
+            "received_at": "2026-12-05T08:00:00.000000Z",
+            "status": "PickedUp"
+          },
+          {
+            "carrier_code": "C04",
+            "event_id": "E-004-2",
+            "location": null,
+            "message": null,
+            "occurred_at": "2026-12-10T08:00:00.000000Z",
+            "order_id": "ORD-004",
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:186",
+            "received_at": "2026-12-10T08:00:00.000000Z",
+            "status": "InTransit"
+          },
+          {
+            "carrier_code": "C04",
+            "event_id": "E-004-3",
+            "location": null,
+            "message": null,
+            "occurred_at": "2026-12-22T10:00:00.000000Z",
+            "order_id": "ORD-004",
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:137",
+            "received_at": "2026-12-22T10:00:00.000000Z",
+            "status": "Delayed"
+          }
+        ],
+        "raw": [
+          {
+            "raw_id": "e623492cd58e26b0e4ec3a0e45ca0b163203af7af527485bf9cae187b45fe755:4",
+            "batch_id": "e623492cd58e26b0e4ec3a0e45ca0b163203af7af527485bf9cae187b45fe755",
+            "row_index": 4,
+            "source": "orders",
+            "original_payload": "{\"order_id\": \"ORD-004\", \"customer_id\": \"AC-4\", \"customer_name\": \"Demo Partner 4\", \"customer_tier\": \"Enterprise\", \"carrier_code\": \"C04\", \"shipment_id\": \"S-004\", \"order_value\": \"2000\", \"currency\": \"USD\", \"contracted_rate\": \"100\", \"created_at\": \"2026-12-01\", \"promised_delivery_date\": \"20/12/2026 12:00:00\", \"order_status\": \"Active\", \"cancelled_at\": \"\"}",
+            "payload_hash": "9524a2920126996bd7508c94960da2e2e5a48ddb6351b189a7be5fad6cccb741",
+            "source_record_id": "ORD-004",
+            "disposition": "ACCEPTED",
+            "reason_code": null
+          },
+          {
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:162",
+            "batch_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9",
+            "row_index": 162,
+            "source": "tracking",
+            "original_payload": "{\"event_id\": \"E-004-1\", \"order_id\": \"ORD-004\", \"carrier_code\": \"C04\", \"status\": \"PickedUp\", \"occurred_at\": \"2026-12-05 08:00:00\", \"received_at\": \"2026-12-05 08:00:00\"}",
+            "payload_hash": "cfaafd149ee031ab9fa9d3b1375e91f58667e890c3b1dd2de0f0efe9a7d01c9a",
+            "source_record_id": "E-004-1",
+            "disposition": "ACCEPTED",
+            "reason_code": null
+          },
+          {
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:186",
+            "batch_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9",
+            "row_index": 186,
+            "source": "tracking",
+            "original_payload": "{\"event_id\": \"E-004-2\", \"order_id\": \"ORD-004\", \"carrier_code\": \"C04\", \"status\": \"InTransit\", \"occurred_at\": \"2026-12-10T08:00:00Z\", \"received_at\": \"2026-12-10T08:00:00Z\"}",
+            "payload_hash": "472436b759ed35acada0d0ea804aaa6cb0b3f399e575030ac46575b08a223d57",
+            "source_record_id": "E-004-2",
+            "disposition": "ACCEPTED",
+            "reason_code": null
+          },
+          {
+            "raw_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9:137",
+            "batch_id": "d209e5d8c63c146686b2a2a635e9e2ad67252ecc971d4450877d530887d0f3d9",
+            "row_index": 137,
+            "source": "tracking",
+            "original_payload": "{\"event_id\": \"E-004-3\", \"order_id\": \"ORD-004\", \"carrier_code\": \"C04\", \"status\": \"Delayed\", \"occurred_at\": \"2026-12-22T10:00:00Z\", \"received_at\": \"2026-12-22T10:00:00Z\"}",
+            "payload_hash": "27bba0a0a07ed9c2cfdb57098e697f4ea378b49ce587ffaf2ea83c1f6ad6485e",
+            "source_record_id": "E-004-3",
+            "disposition": "ACCEPTED",
+            "reason_code": null
+          },
+          {
+            "raw_id": "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b:4",
+            "batch_id": "a23f961330c24d04d4511830e68e6919e8d77baf101c022293a1747eb79adb3b",
+            "row_index": 4,
+            "source": "invoices",
+            "original_payload": "{\"invoice_id\": \"INV-004\", \"order_id\": \"ORD-004\", \"shipment_id\": \"S-004\", \"carrier_code\": \"C04\", \"amount\": \"100\", \"currency\": \"USD\", \"charge_type\": \"Freight\", \"issued_at\": \"2026-12-26\", \"billing_status\": \"Issued\"}",
+            "payload_hash": "cae93c7756280c05c50304cbd902a2123f91942e1bb1098d040acd149fca8ee0",
+            "source_record_id": "INV-004",
+            "disposition": "ACCEPTED",
+            "reason_code": null
+          }
+        ],
+        "missing": []
+      }
+    }
+  ]
+}

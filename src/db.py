@@ -46,6 +46,13 @@ def initialize(db: sqlite3.Connection, rules: Rules) -> None:
             raise ValueError(f"Unsupported schema version {version}")
         db.execute("CREATE TABLE IF NOT EXISTS source_files (batch_id TEXT PRIMARY KEY REFERENCES "
                    "ingestion_batches, content BLOB NOT NULL, rule_version TEXT NOT NULL REFERENCES config_version) STRICT")
+        db.execute("""CREATE TABLE IF NOT EXISTS revisions (
+            revision INTEGER PRIMARY KEY, fingerprint TEXT NOT NULL, cutoff TEXT NOT NULL,
+            rule_version TEXT NOT NULL REFERENCES config_version, batches_json TEXT NOT NULL,
+            computed_at TEXT NOT NULL, exception_count INTEGER NOT NULL,
+            total_cents INTEGER NOT NULL, delta_cents INTEGER) STRICT""")
+        db.execute("CREATE TABLE IF NOT EXISTS current_snapshot (id INTEGER PRIMARY KEY CHECK(id=1), "
+                   "payload TEXT NOT NULL) STRICT")
         for operation in ("UPDATE", "DELETE"):
             db.execute(f"CREATE TRIGGER IF NOT EXISTS source_files_no_{operation} BEFORE {operation} "
                        "ON source_files BEGIN SELECT RAISE(ABORT, 'immutable file'); END")

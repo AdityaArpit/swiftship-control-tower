@@ -16,3 +16,11 @@ Approved pre-implementation defaults, 30 December 2026. The assignment controls 
 - Compare original decimal magnitudes and currencies before FX rounding. Arrival metadata, lexical money formatting and version-derived cents do not change identity. Preserve evidence for each non-repeat batch.
 - Interpret slash dates as day-first. The demo uses a snapshot receipt for the three files and separate source event receipts. Future promises are valid. Defer historical snapshot eligibility to reconciliation.
 - Whole-file schema mismatches and unreadable files retain bounded bytes. Missing required values in recognizable rows remain individual quarantines. Keep ordinal row references, including for CSV records spanning lines.
+
+## Gate 2
+
+- Require the file receipt and effective source time at or before cutoff. Tracking also requires its own receipt. The committed demo files all arrive at the configured cutoff, so an earlier view is empty. Processing timestamps do not determine historical eligibility. Future cancellation is treated as active until effective. A known promise may be in the future.
+- Use the first credible delivery and occurrence-ordered events. Contradictory terminal evidence, including a delivery ID collision, prevents definitive SLA classification. A nonterminal ID collision retains the accepted timeline and a separate unquantified case. Missing credible scans are labeled separately from stalls.
+- Reconciliation replaces the current projection atomically. Keep first detection, workflow and prior cases. A cleared issue returning to detection reopens with an audit entry. High severity currently means Enterprise tier or contradictory status. Ranking uses allocated cents and stable ID, independently of severity.
+- Store a lightweight revision for each changed projection and one current normalized snapshot. Repeating identical inputs adds no revision. Returning to an earlier cutoff after a different one creates a new comparison point. The first delta is unknown. History records aggregate changes, not a full copy of every earlier evidence bundle.
+- Use the immutable applied FX from ingestion and the current approved reconciliation policy for penalties and tolerance. The active projection shows gross exposure as of cutoff. Monthly savings analysis and verified credits require separate evidence.

@@ -6,6 +6,7 @@ from pathlib import Path
 from src.config import ROOT, load_rules
 from src.db import connection, initialize
 from src.seed import seed
+from src.reconciliation.engine import reconcile
 
 
 def bootstrap(path: Path = ROOT / "runtime/demo.sqlite3", *, demo: bool = False) -> None:
@@ -19,6 +20,9 @@ def bootstrap(path: Path = ROOT / "runtime/demo.sqlite3", *, demo: bool = False)
                     raise result.error
                 print(name, result.input_count, result.accepted, result.duplicates,
                       result.quarantined, "repeat" if result.repeated else "new")
+            revision = reconcile(db, rules)
+            print(f"Revision {revision['revision']} at {revision['cutoff']} - "
+                  f"{revision['exception_count']} cases, {revision['total_cents']} quantified USD cents")
     print(f"Schema v1 ready at {path} with {rules.version}.")
 
 
