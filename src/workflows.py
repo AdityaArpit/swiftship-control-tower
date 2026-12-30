@@ -5,7 +5,7 @@ import sqlite3
 from datetime import UTC, datetime
 from uuid import uuid4
 
-from src.analytics import Analytics
+from src.analytics import Analytics, Scope
 from src.db import write
 from src.ingestion.validation import utc
 
@@ -83,11 +83,11 @@ def act(db: sqlite3.Connection, cid: str, action: str, note: str, *,
         return True
 
 
-def recovery(service: Analytics) -> dict:
+def recovery(service: Analytics, scope: Scope = Scope()) -> dict:
     """Approved and submitted are overlapping snapshots, never incremental loss or cash."""
     ledger = {r["exception_id"]: dict(r) for r in service.db.execute("SELECT * FROM disputes")}
     rows, approved, submitted = [], {}, {}
-    cases = service.exceptions()
+    cases = service.exceptions(scope)
     for case in cases:
         if not eligible(case):
             continue
@@ -100,7 +100,7 @@ def recovery(service: Analytics) -> dict:
         rows.append(dict(exception=cid, invoice=case["facts"]["record"], state=case["workflow_state"],
                          detected=case["allocated_cents"], approved=approved.get(key), submitted=submitted.get(key),
                          reference=entry["submission_reference"] if entry else None))
-    return dict(summary=service.summary(), approved=sum(approved.values()), submitted=sum(submitted.values()),
+    return dict(summary=service.summary(scope), approved=sum(approved.values()), submitted=sum(submitted.values()),
                 escalated=[c["exception_id"] for c in cases if c["workflow_state"] == "ESCALATED"],
                 resolved=[c["exception_id"] for c in cases if c["workflow_state"] == "RESOLVED"], rows=rows)
 

@@ -20,6 +20,7 @@ from src.ui.investigate import workbench, shipments, communications
 from src.ui.hub import hub
 from src.ui.recovery import center, history, lab
 from src.simulation import create_lab
+from src.ui.chat import chat
 
 st.set_page_config(page_title="SwiftShip Control Tower", layout="wide", initial_sidebar_state="auto")
 ss = st.session_state
@@ -33,7 +34,7 @@ def switch(workspace, page=0):
     clear_filters()
     change(workspace=workspace, page=page, order=None, notice=None, confirm=False, draft_id=None)
     for key in ("report_day", "report_time", "upload", "quality_id", "focus_quarantine", "replay_result",
-                "acted", "audit_action", "audit_target"):
+                "acted", "audit_action", "audit_target","question","hub_section"):
         ss.pop(key, None)
 
 
@@ -45,6 +46,7 @@ def reset_demo():
 
 def reset_lab():
     ss.pop("Simulation_path", None)
+    ss.pop("Simulation_cutoff", None)
     ss.pop("sim_result", None)
     switch("Simulation",7)
 
@@ -57,7 +59,7 @@ def sidebar(rules, cutoff):
                      "Simulation":"**Isolated simulation**"}[ss.workspace])
         with st.container(key="navigation",gap="xxsmall"):
             icons = ["space_dashboard", "rule", "local_shipping", "database", "mail",
-                     "account_balance_wallet","history","science"]
+                     "account_balance_wallet","history","science","forum","summarize"]
             for i, name in enumerate(PAGES):
                 st.button(name, icon=f":material/{icons[i]}:", width="stretch", key=f"nav{i}",
                           type="primary" if ss.page == i else "secondary", on_click=change,
@@ -70,7 +72,7 @@ def sidebar(rules, cutoff):
                 st.button("Cancel",on_click=change,kwargs={"confirm":False})
             else:
                 st.button("Reset simulation",on_click=change,kwargs={"confirm":True})
-            st.caption("Fixed demo cutoff · temporary session only")
+            st.caption("Simulated cutoff · temporary session only")
             return
         st.divider()
         st.caption("WORKSPACE")
@@ -152,10 +154,15 @@ def main():
         st.html(f"""<div class="headline"><div><div class="strap">{ss.workspace} workspace · synthetic data</div>
             <strong>{PAGES[ss.page]}</strong></div><div class="context">Cohort {rules.cohort_start:%d %b} – {rules.cohort_end:%d %b %Y}
             <br>As of {stamp(cutoff.isoformat())} UTC</div></div>""")
-        if ss.page in (0,1):
+        if ss.page in (0,1,8,9):
             scope = filters(rules)
             if ss.page == 0:
                 overview(service, scope, rules)
+            elif ss.page == 8:
+                chat(service,rules,scope)
+            elif ss.page == 9:
+                from src.ui.reports import reports
+                reports(service,rules,scope)
             else:
                 workbench(service, scope, rules)
         elif ss.page == 2:

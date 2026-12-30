@@ -7,7 +7,7 @@ import streamlit as st
 from src.diagnosis import usd
 
 PAGES = ["Command Center", "Exception Workbench", "Shipment Explorer", "Data Hub", "Communications",
-         "Recovery Center", "Audit History", "Failure Simulation"]
+         "Recovery Center", "Audit History", "Failure Simulation", "Ops Assistant", "Reports"]
 TYPES = {"SLA_BREACH": "SLA breach", "STALLED_SHIPMENT": "Stalled shipment",
          "BILLING_OVERCHARGE": "Billing overcharge", "ORPHAN_CONFLICT": "Orphan or conflict"}
 SOURCES = {"orders": "ERP orders", "tracking": "Carrier tracking", "invoices": "Billing ledger"}

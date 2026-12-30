@@ -31,10 +31,11 @@ SCENARIOS = {
     "Duplicate freight": "Accept a distinct invoice and flag its full additional freight charge.",
     "Tracking orphan": "Retain the unmatched event with unknown impact.",
     "Unsupported invoice": "Treat unverified freight as potential exposure.",
+    "Quarantine surge": "Add five rejected timestamps and reassess the workspace backlog.",
 }
 
 
-def scenario(name: str, cutoff: datetime) -> tuple[str, dict]:
+def scenario(name: str, cutoff: datetime) -> tuple[str, dict | list[dict]]:
     received = utc(cutoff)
     event = dict(event_id="E-016-1", order_id="ORD-016", carrier_code="C04", status="PickedUp",
                  occurred_at="2026-12-05 08:00:00", received_at=received)
@@ -45,6 +46,8 @@ def scenario(name: str, cutoff: datetime) -> tuple[str, dict]:
             customer_name="Demo Orchard", customer_tier="Standard", carrier_code="C02", order_value="1250",
             contracted_rate="85", currency="USD", created_at=utc(cutoff-timedelta(days=4)),
             promised_delivery_date=utc(cutoff-timedelta(hours=6)), order_status="Active")
+    if name == "Quarantine surge":
+        return "tracking", [dict(event,event_id=f"SIM-SURGE-{i}",occurred_at="invalid") for i in range(1,6)]
     if name == "Duplicate freight":
         return "invoices", bill
     if name == "Unsupported invoice":
@@ -70,12 +73,27 @@ def simulate(db, rules, name: str) -> dict:
         if cutoff != rules.as_of:
             raise ValueError("Restore the default cutoff before simulation.")
         source, row = scenario(name, cutoff)
-        payload = json.dumps([row],sort_keys=True).encode()
+        records = row if isinstance(row,list) else [row]
+        payload = json.dumps(records,sort_keys=True).encode()
         batch = ingest(source,payload,f"simulation-{source}.json",cutoff,db,rules,join=True)
         reconcile(db,rules,cutoff,join=True,trigger=f"Simulation · {name}")
         result = comparison(before,Analytics(db),batch)
-        result.update(records=[row.get("event_id") or row.get("invoice_id") or row["order_id"]],
+        result.update(records=[r.get("event_id") or r.get("invoice_id") or r["order_id"] for r in records],
                       scenario=name, evidence=batch.batch_id, source=source)
         audit(db,"simulation",result["records"][0],"SIMULATION_REPEAT" if batch.repeated else "SIMULATE",
               str(result["before"]["revision"]),str(result["revision"]),name,result)
         return result
+
+
+def receipt_clock(db, rules, stale: bool) -> dict:
+    """Explicitly change only the isolated workspace reporting time."""
+    with write(db):
+        if not db.execute("SELECT 1 FROM sqlite_master WHERE name='simulation_workspace'").fetchone():
+            raise ValueError("Simulation workspace required.")
+        before = Analytics(db).revision
+        target = rules.as_of + timedelta(hours=rules.receipt_hours+1) if stale else rules.as_of
+        after = reconcile(db,rules,target,join=True,trigger="Simulation receipt clock")
+        if before["revision"] != after["revision"]:
+            audit(db,"simulation","receipt-clock","CLOCK_CHANGE",before["cutoff"],after["cutoff"],
+                  "Simulated cutoff changed",dict(revision=after["revision"],previous=before["revision"]))
+        return after

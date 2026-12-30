@@ -3,13 +3,17 @@
 from src.config import Rules
 
 
+def difference_cents(bill: dict, order: dict | None) -> int | None:
+    return bill["amount_cents"] - order["contracted_rate_cents"] if order else None
+
+
 def findings(group: dict, rules: Rules):
     order, primary = group["order"], None
     for bill in group["invoices"]:
         freight = bill["charge_type"] == "Freight"
         amount = bill["amount_cents"]
         rate = order["contracted_rate_cents"] if order else None
-        difference = amount - rate if order else None
+        difference = difference_cents(bill,order)
         matches = ("carrier_code", "shipment_id", "service")
         mismatch = [k for k in matches if order and order[k] != bill[k]]
         if not order or mismatch:

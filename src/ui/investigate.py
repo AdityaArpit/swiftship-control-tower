@@ -4,7 +4,8 @@ from html import escape
 
 import streamlit as st
 
-from src.communications import TEMPLATES, draft
+from src.communications import TEMPLATES, draft, quality_draft, incident_draft
+from src.incidents import open_items, quality
 from src.diagnosis import diagnosis, usd
 from .shared import TYPES, header, link, queue, stamp
 from .recovery import workflow
@@ -112,6 +113,7 @@ def workbench(a, scope, rules):
             st.text(diagnosis(bundle))
         calculation(c)
         workflow(a,c)
+        link("Ask about this case",8,"ask_case",question="Explain "+cid)
         evidence(bundle,rules)
         with st.expander("Original raw evidence"):
             st.json(bundle["raw"])
@@ -155,13 +157,24 @@ def shipments(a, rules):
 def communications(a):
     header("Review drafts", "All visible cases · manual dispatch only · verify recipient before use")
     rows = [c for c in a.exceptions() if c["type"] in TEMPLATES]
-    if not rows:
-        st.info("No eligible freight disputes or customer updates at this cutoff.")
-        return
-    labels = ["Carrier dispute","Customer update"]
-    default = int(ss.get("draft_id") in [c["exception_id"] for c in rows if c["type"] != "BILLING_OVERCHARGE"])
+    labels = ["Carrier dispute","Customer update","Carrier operations","Data correction","Rejected input","Incident"]
+    selected = a.cases.get(ss.get("draft_id"),{})
+    default = {"SLA_BREACH":1,"STALLED_SHIPMENT":1,"ORPHAN_CONFLICT":3}.get(selected.get("type"),0)
     mode = st.radio("Template",labels,index=default,horizontal=True)
-    rows = [c for c in rows if (c["type"] == "BILLING_OVERCHARGE") == (mode == labels[0])]
+    if mode in labels[4:]:
+        issues = quality(a) if mode==labels[4] else open_items(a.db)
+        if not issues:
+            st.info("No current issues of this kind.")
+            return
+        index = st.selectbox("Select issue",range(len(issues)),format_func=lambda i:
+            f"{i+1} · {issues[i].get('record') or issues[i].get('source','')} "
+            f"{issues[i].get('code') or issues[i]['id']}")
+        message = quality_draft(issues[index],a.revision["cutoff"]) if mode==labels[4] else incident_draft(issues[index])
+        st.code(message,language=None,wrap_lines=True)
+        st.download_button("Download draft",message,"review.txt")
+        return
+    types = {labels[0]:("BILLING_OVERCHARGE",),labels[3]:("ORPHAN_CONFLICT",)}
+    rows = [c for c in rows if c["type"] in types.get(mode,("SLA_BREACH","STALLED_SHIPMENT"))]
     if not rows:
         st.info("No eligible cases for this template.")
         return
@@ -169,7 +182,7 @@ def communications(a):
     bundle = a.evidence(cid)
     with st.container(key="letter"):
         header(mode, "Draft · not sent")
-        message = draft(bundle)
+        message = draft(bundle,carrier=mode==labels[2])
         st.code(message, language=None, wrap_lines=True)
         st.download_button("Download draft",message,file_name="swiftship-draft.txt",mime="text/plain",
                            icon=":material/download:",type="primary")

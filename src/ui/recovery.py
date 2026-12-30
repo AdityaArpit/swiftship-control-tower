@@ -1,10 +1,13 @@
 """Operational forms and read-only audit and recovery views."""
 
 import json
+from datetime import datetime
 
 import streamlit as st
 
 from src import replay, simulation, workflows
+from src.incidents import open_items
+from src.communications import incident_draft
 from src.diagnosis import usd
 from .shared import change, header, link, table, stamp
 
@@ -19,7 +22,7 @@ HELP = {"APPROVE":"Authorize a dispute for review. Nothing is sent.",
 
 
 def go_case(cid):
-    change(page=1,case_id=cid,action=None,search="",carrier=None,tier=None,category=None)
+    change(page=1,case_id=cid,action=None,search="",carrier=None,tier=None,category=None,pick_carrier=None,pick_tier=None,pick_category=None)
 
 
 def compare(result):
@@ -165,7 +168,26 @@ def lab(a,rules,switch):
     if ss.workspace != "Simulation":
         st.button("Open simulation workspace",type="primary",on_click=switch,args=("Simulation",7))
         return
-    name = st.selectbox("Scenario", list(simulation.SCENARIOS))
+    advanced = datetime.fromisoformat(a.revision["cutoff"]) != rules.as_of
+    name = st.selectbox("Scenario", list(simulation.SCENARIOS)+["Stale receipts"])
+    if name=="Stale receipts" or advanced:
+        st.info(f"Prediction · advancing {rules.receipt_hours+1} hours without new files crosses the "
+                f"{rules.receipt_hours} h receipt threshold. Shipment eligibility may also change. "
+                "Restore the baseline clock to run other scenarios.")
+        if st.button("Restore baseline clock" if advanced else "Advance simulation clock"):
+            revision = simulation.receipt_clock(a.db,rules,not advanced)
+            ss.Simulation_cutoff = datetime.fromisoformat(revision["cutoff"])
+            ss.pop("sim_result",None)
+            st.rerun()
+        if advanced:
+            for item in open_items(a.db):
+                if item["type"]=="FEED_STALE":
+                    st.text(item["scope"]+" · "+item["detail"])
+                    with st.expander("Escalation · "+item["scope"]):
+                        st.code(incident_draft(item),language=None,wrap_lines=True)
+            link("Inspect receipt evidence and drafts",3,"lab_incidents",hub_section="Incidents")
+            st.caption("This is a simulated receipt gap. Actual API availability is unknown.")
+        return
     source,payload = simulation.scenario(name,rules.as_of)
     st.info("Prediction · " + simulation.SCENARIOS[name])
     left,right = st.columns([1,1.15])
@@ -174,13 +196,17 @@ def lab(a,rules,switch):
         if st.button("Run simulation",type="primary"):
             ss.sim_result = simulation.simulate(a.db,rules,name)
             st.rerun()
-        st.json([payload])
+        st.json(payload if isinstance(payload,list) else [payload])
     with right:
         result = ss.get("sim_result")
         if result and result["scenario"] == name:
             header("Observed result","Repeat · original counts shown, no new rows" if result["repeated"] else "Committed to simulation only")
             st.text(f"Accepted {result['accepted']} · Duplicate {result['duplicates']} · Quarantined {result['quarantined']}")
             compare(result)
+            if name=="Quarantine surge":
+                for item in open_items(a.db):
+                    if item["type"]=="QUARANTINE_BACKLOG":
+                        st.code(incident_draft(item),language=None,wrap_lines=True)
             if result["quarantined"] and any(q["id"] == result["batch"]+":1" for q in a.snapshot["quarantine"]):
                 link("Inspect rejection",3,"lab_quality",hub_section="Quality",focus_quarantine=result["batch"]+":1")
         else:

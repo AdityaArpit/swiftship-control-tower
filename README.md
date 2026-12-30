@@ -2,7 +2,7 @@
 
 SwiftShip reconciles synthetic ERP orders, carrier events and invoices so operations and finance teams can investigate delivery failures and unsupported charges.
 
-**Gate 4 · Operational recovery** — The Streamlit app opens a preloaded demo. No credentials, seed command or external API key are needed. Public deployment is pending authorization and signed-out verification. See the [deployment checklist](docs/DEPLOYMENT.md).
+**Gate 5 · Operational intelligence** — The Streamlit app opens a preloaded demo. No credentials, seed command or external API key are needed. Public deployment is pending authorization and signed-out verification. See the [deployment checklist](docs/DEPLOYMENT.md).
 
 ![Command Center](docs/screenshots/overview.png)
 
@@ -22,6 +22,14 @@ Read the computed [executive snapshot](docs/executive_snapshot.md) or inspect th
 - In Data Hub → Quality, select BAD-DATE. [Review the original](docs/screenshots/replay.png) and try an invalid date. A preview writes nothing. Record a failed attempt explicitly. For this synthetic exercise, try 2026-12-01 with a correction note, then commit. The [comparison](docs/screenshots/replay-result.png) shows a newly visible overdue penalty.
 - In [Audit History](docs/screenshots/audit.png), search BAD-DATE to inspect the original evidence, correction and resulting revision. Download filtered events as JSON. Revisions contain summary amounts and input references, not complete historical evidence snapshots.
 - In [Failure Simulation](docs/screenshots/simulation.png), open a separate seeded workspace. Select Renamed ERP column, inspect the payload, run it twice and compare revisions. Scenarios accumulate in this workspace. Reset with confirmation to begin again. The fixed cutoff keeps generated records visible.
+
+## Ask, investigate and report
+
+- In [Ops Assistant](docs/screenshots/assistant.png), try “Which carrier has the highest exposure?”, “Enterprise SLA breach rate”, “Latest event for ORD-004” or “Why was BAD-DATE rejected?”. Ask about a case directly from Workbench. Use [a dispute request](docs/screenshots/assistant-draft.png) to preview a message. Open Communications for a [data correction](docs/screenshots/communication.png), carrier trace, customer update, dispute, rejection or incident. Copy or download the text for human review.
+- The assistant recognizes bounded operational questions locally. It reads the current workspace on each question. A named carrier or tier overrides that filter for the answer. Give one exact identifier at a time. The last 12 exchanges stay with their session workspace. Ask again after corrections, approvals, imports or cutoff changes. The assistant cannot send messages or change records.
+- In Data Hub → [Incidents](docs/screenshots/incidents.png), compare expected receipts with the latest successful file for each source and tracking carrier. Unknown coverage has no recorded success. A stale receipt establishes a gap in synthetic files only. [Advance the simulation clock](docs/screenshots/stale.png) to see the gap, review an escalation, then restore the clock. The quarantine surge adds five invalid timestamps to the existing backlog.
+- In [Reports](docs/screenshots/reports.png), download financial components, exceptions, carrier performance and quarantine CSVs, audit and executive JSON, or the executive PDF. Sum only **allocated_cents**. Blank amounts represent unknown impact. Financial rows contain primary allocations only. SLA uses carrier and tier, quality uses carrier alone, and incidents and audit cover the workspace. Audit includes events across cutoffs and excludes notes and raw payloads.
+- Open the [scenario calculator](docs/screenshots/scenario.png) to model reductions by financial class. Its hypothetical result leaves all observed metrics, approval records and downloads unchanged.
 
 ## Sample downloads
 

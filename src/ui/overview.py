@@ -1,6 +1,6 @@
 """Executive overview. Chart coordinates are display-only."""
 
-from datetime import datetime, timedelta
+from src.incidents import open_items
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -72,13 +72,10 @@ def overview(a, scope, rules):
         <span>Potential <b>{usd(s['potential_cents'])}</b></span><span>Verified recovery <b>N/A</b></span></div>""")
     if not all(a.snapshot["counts"].values()):
         st.warning("Incomplete inputs. Findings reflect available evidence only. Check source coverage in Data Hub.")
-    receipts = a.db.execute("""SELECT f.carrier_code, max(f.received_at) FROM feed_receipts f
-        JOIN ingestion_batches b USING(batch_id) WHERE b.source='tracking' AND f.received_at<=?
-        GROUP BY f.carrier_code""",(s["cutoff"],)).fetchall()
-    stale = [rules.carriers[r[0]] for r in receipts if datetime.fromisoformat(s["cutoff"]) -
-             datetime.fromisoformat(r[1]) > timedelta(hours=rules.receipt_hours)]
+    active = open_items(a.db)
+    stale = [rules.carriers.get(i["scope"],i["scope"]) for i in active if i["type"]=="FEED_STALE"]
     if stale:
-        st.warning("Stale synthetic tracking receipts for " + ", ".join(stale) +
+        st.warning("Stale synthetic receipts for " + ", ".join(stale) +
                    ". Delivery evidence may be incomplete. This does not establish a live outage.")
     if not s["exception_count"]:
         st.info("No detected exceptions match this scope.")
@@ -106,4 +103,5 @@ def overview(a, scope, rules):
         table([{"Tier":k,"Breaches":v["numerator"],"Eligible":v["denominator"],
                 "Breach rate":v["percent"]+"%" if v["percent"] else "N/A"} for k,v in s["sla_by_tier"].items()])
     health(a, rules)
+    link(f"Inspect {len(active)} open incidents",3,"monitor",hub_section="Incidents")
     link("Inspect quarantine and imports",3,"quality",hub_section="Quality")

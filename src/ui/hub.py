@@ -1,6 +1,5 @@
 """Synthetic file intake, provenance and unresolved quality evidence."""
 
-from datetime import datetime, timedelta
 import streamlit as st
 
 from src.config import ROOT
@@ -9,20 +8,14 @@ from src.ingestion.validation import describe
 from src.reconciliation.engine import import_and_reconcile
 from .shared import SOURCES, header, stamp, table, usd
 from .recovery import editor, compare
+from src import incidents, communications
 
 
 def health(a, rules):
     header("Source coverage","Synthetic batch receipts · shipment scan age is separate · no live API monitoring")
-    rows = []
-    for source, name in SOURCES.items():
-        received = a.db.execute("""SELECT max(received_at) FROM ingestion_batches
-            WHERE source=? AND accepted+duplicate>0 AND received_at<=?""",
-            (source,a.revision["cutoff"])).fetchone()[0]
-        stale = received and datetime.fromisoformat(a.revision["cutoff"]) - datetime.fromisoformat(received) > timedelta(hours=rules.receipt_hours)
-        rows.append({"Source":name,"Last successful receipt · UTC":stamp(received),
-                     "Visible records":a.snapshot["counts"][source],
-                     "Receipt":("Stale" if stale else "Received") if received else "Unavailable"})
-    table(rows)
+    table([{"Source":SOURCES[f["scope"]],"Last successful receipt · UTC":stamp(f["last"]),
+            "Visible records":a.snapshot["counts"][f["scope"]],"Receipt":f["state"]}
+           for f in incidents.coverage(a.db,rules,a.revision["cutoff"]) if f["scope"] in SOURCES])
 
 
 def intake(a, rules, cutoff, switch):
@@ -115,20 +108,47 @@ def quality(a,rules):
     with st.expander("Original payload and provenance"):
         st.json(entry)
         st.code(content if content is not None else data.decode("utf-8",errors="replace"),language=None,wrap_lines=True)
+    with st.expander("Review source correction request"):
+        issue = next(r for r in incidents.quality(a) if r["id"]==entry["quarantine_id"])
+        message = communications.quality_draft(issue,a.revision["cutoff"])
+        st.code(message,language=None,wrap_lines=True)
+        st.download_button("Download request",message,"correction.txt")
     if content is not None:
         editor(a,rules,entry["quarantine_id"])
     else:
         st.caption("Correct the source file and reimport it in the custom workspace.")
 
 
+def monitor(a,rules):
+    header("Receipt monitor","Synthetic receipts only · scan timestamps measure shipment activity, not connectivity.")
+    feeds = incidents.coverage(a.db,rules,a.revision["cutoff"])
+    table([{"Feed":rules.carriers.get(f["scope"],SOURCES.get(f["scope"])),
+            "Status":f["state"],"Last receipt UTC":stamp(f["last"]),"Age":f["age"] or "Unknown",
+            "Expected":f"{f['threshold_hours']} h"} for f in feeds])
+    items = incidents.open_items(a.db)
+    header("Open incidents",f"{len(items)} operational indicators · no additional financial allocation")
+    if items:
+        selected = st.selectbox("Incident",range(len(items)),format_func=lambda i:items[i]["id"])
+        item = items[selected]
+        st.text(f"{item['severity']} · {item['owner']}\n{item['detail']}\n{item['next_step']}")
+        with st.expander("Review escalation draft"):
+            message = communications.incident_draft(item)
+            st.code(message,language=None,wrap_lines=True)
+            st.download_button("Download escalation",message,"incident.txt")
+    with st.expander("Cleared indicators"):
+        table([dict(r) for r in a.db.execute("SELECT incident_id,first_seen,last_seen FROM incidents WHERE state='CLEARED'")])
+
+
 def hub(a, rules, cutoff, switch):
-    section = st.radio("Data Hub section",["Import","Quality","History"],horizontal=True,
+    section = st.radio("Data Hub section",["Import","Quality","History","Incidents"],horizontal=True,
                        key="hub_section",label_visibility="collapsed")
     with st.container(key="source"):
         if section == "Import":
             intake(a,rules,cutoff,switch)
         elif section == "Quality":
             quality(a,rules)
+        elif section == "Incidents":
+            monitor(a,rules)
         else:
             health(a,rules)
             header("Ingestion history","All stored batches, including those outside this reporting cutoff")

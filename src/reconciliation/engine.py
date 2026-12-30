@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from src.config import Rules
+from src.incidents import refresh
 from src.db import write
 from src.ingestion.pipeline import BatchResult, ingest
 from src.ingestion.validation import utc
@@ -63,9 +64,10 @@ def reconcile(db: sqlite3.Connection, rules: Rules, as_of: datetime | None = Non
         digest = hashlib.sha256(json.dumps([cutoff, rules.version, payload, cases, impacts],
                                             sort_keys=True).encode()).hexdigest()
         previous = db.execute("SELECT * FROM revisions ORDER BY revision DESC LIMIT 1").fetchone()
+        now = utc(datetime.now(UTC))
+        refresh(db,rules,cutoff,snapshot,now)
         if previous and previous["fingerprint"] == digest:
             return dict(previous)
-        now = utc(datetime.now(UTC))
         total = sum(i["amount_cents"] for i in impacts.values() if i["amount_cents"] is not None)
         db.execute("INSERT INTO revisions(fingerprint,cutoff,rule_version,batches_json,computed_at,"
                    "exception_count,total_cents,delta_cents,trigger_name) VALUES (?,?,?,?,?,?,?,?,?)",
