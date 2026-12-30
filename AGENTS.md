@@ -1,5 +1,7 @@
 # SwiftShip engineering instructions
 
+Read docs/PRODUCT_ENHANCEMENTS.md for approved future command center features. Keep designs original.
+
 - Read the local AntBox brief, docs/PRD.md, docs/TRD.md and docs/DECISIONS.md before work. The assignment takes precedence. Follow TRD §15, Gates 0–6, only within the authorized gate. Finish mandatory work before stretch. Log changes to policy and update independent fixtures.
 - Support detection, investigation, quantification, prioritization, communication, resolution, verification and audit for operations, finance, support and reviewers. Keep features tied to an operational outcome.
 - Use Python 3.12, validated YAML, typed synchronous services, parameterized SQLite and explicit transactions. Keep ingestion, validation, normalization, persistence, reconciliation, finance, analytics, diagnosis, drafts, workflow, read-only assistant and presentation separate. Avoid extra services.

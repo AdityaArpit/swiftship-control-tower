@@ -1,6 +1,6 @@
 # Synthetic contract assumptions
 
-The executable settings live in [business_rules.yaml](../config/business_rules.yaml). Gate 0 validates and stores them. Ingestion and financial evaluation are later gates.
+The executable settings live in [business_rules.yaml](../config/business_rules.yaml). Gate 1 uses them for ingestion and normalization. Exposure calculations begin in Gate 2.
 
 - Report 1–30 December 2026 UTC as of midnight 31 December. Source timestamps default to UTC. Date-only promises end at 23:59:59. Separate demo receipt time from audit time.
 - Multiply original decimal amounts by fixed USD factors of USD 1, EUR 1.10, GBP 1.25 and INR 0.012. Round once to cents using ROUND_HALF_UP. Preserve originals, FX and rule version.

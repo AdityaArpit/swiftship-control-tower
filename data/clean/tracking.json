@@ -1,0 +1,34 @@
+[
+  {
+    "event_id": "E-001-1",
+    "order_id": "ORD-001",
+    "carrier_code": "C01",
+    "status": "PickedUp",
+    "occurred_at": "2026-12-05 08:00:00",
+    "received_at": "2026-12-05 08:00:00"
+  },
+  {
+    "event_id": "E-001-2",
+    "order_id": "ORD-001",
+    "carrier_code": "C01",
+    "status": "InTransit",
+    "occurred_at": "2026-12-10T08:00:00Z",
+    "received_at": "2026-12-25T00:00:00Z"
+  },
+  {
+    "event_id": "E-001-3",
+    "order_id": "ORD-001",
+    "carrier_code": "C01",
+    "status": "OutForDelivery",
+    "occurred_at": "2026-12-18T12:00:00Z",
+    "received_at": "2026-12-18T12:00:00Z"
+  },
+  {
+    "event_id": "E-001-4",
+    "order_id": "ORD-001",
+    "carrier_code": "C01",
+    "status": "Delivered",
+    "occurred_at": "2026-12-19T12:00:00Z",
+    "received_at": "2026-12-19T12:00:00Z"
+  }
+]

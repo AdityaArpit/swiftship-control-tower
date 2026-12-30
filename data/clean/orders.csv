@@ -1,0 +1,2 @@
+order_id,customer_id,customer_name,customer_tier,carrier_code,shipment_id,order_value,currency,contracted_rate,created_at,promised_delivery_date,order_status,cancelled_at
+ORD-001,AC-1,Demo Partner 1,Standard,C01,S-001,2000,USD,100,2026-12-01,20/12/2026 12:00:00,Active,
