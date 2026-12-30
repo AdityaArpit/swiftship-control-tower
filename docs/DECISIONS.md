@@ -24,3 +24,10 @@ Approved pre-implementation defaults, 30 December 2026. The assignment controls 
 - Reconciliation replaces the current projection atomically. Keep first detection, workflow and prior cases. A cleared issue returning to detection reopens with an audit entry. High severity currently means Enterprise tier or contradictory status. Ranking uses allocated cents and stable ID, independently of severity.
 - Store a lightweight revision for each changed projection and one current normalized snapshot. Repeating identical inputs adds no revision. Returning to an earlier cutoff after a different one creates a new comparison point. The first delta is unknown. History records aggregate changes, not a full copy of every earlier evidence bundle.
 - Use the immutable applied FX from ingestion and the current approved reconciliation policy for penalties and tolerance. The active projection shows gross exposure as of cutoff. Monthly savings analysis and verified credits require separate evidence.
+
+## Gate 3
+
+- Start in an isolated preloaded demo. Keep imports in a distinct custom synthetic workspace. Each workspace remembers its own cutoff. A reset creates a fresh demo database only after confirmation.
+- The Command Center and Workbench share financial filters. Shipment Explorer and Communications support all visible records. Data Hub explicitly separates cutoff-visible quality rows from complete ingestion history.
+- Use the shared analytics service and reusable diagnosis text in the app and snapshot script. Use deterministic review-only dispute and shipment update templates. Never include internal freight amounts in customer updates.
+- The previous empty-shell test now checks the empty custom workspace. A separate regression checks preloaded KPIs against the computed export. Gate 3 excludes workflow buttons, replay, recovery ledgers and model integrations.

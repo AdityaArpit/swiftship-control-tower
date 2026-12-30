@@ -1,6 +1,6 @@
 [theme]
 base = "light"
-primaryColor = "#0D9488"
+primaryColor = "#087A73"
 textColor = "#0F172A"
 backgroundColor = "#F8FAFC"
 secondaryBackgroundColor = "#EDF2F7"
@@ -10,8 +10,17 @@ redColor = "#DC2626"
 orangeColor = "#D97706"
 
 [theme.sidebar]
-backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#EDF2F7"
+backgroundColor = "#0F1D34"
+secondaryBackgroundColor = "#21324B"
+textColor = "#F8FAFC"
+primaryColor = "#0D9488"
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "none"
+
+[server]
+maxUploadSize = 2
 
 [browser]
 gatherUsageStats = false

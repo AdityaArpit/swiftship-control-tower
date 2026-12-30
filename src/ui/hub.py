@@ -1,0 +1,121 @@
+"""Synthetic file intake, provenance and unresolved quality evidence."""
+
+from datetime import datetime, timedelta
+import streamlit as st
+
+from src.config import ROOT
+from src.ingestion.pipeline import preview
+from src.ingestion.validation import describe
+from src.reconciliation.engine import import_and_reconcile
+from .shared import SOURCES, header, stamp, table, usd
+
+
+def health(a, rules):
+    header("Source coverage","Synthetic batch receipts · shipment scan age is separate · no live API monitoring")
+    rows = []
+    for source, name in SOURCES.items():
+        received = a.db.execute("""SELECT max(received_at) FROM ingestion_batches
+            WHERE source=? AND accepted+duplicate>0 AND received_at<=?""",
+            (source,a.revision["cutoff"])).fetchone()[0]
+        stale = received and datetime.fromisoformat(a.revision["cutoff"]) - datetime.fromisoformat(received) > timedelta(hours=rules.receipt_hours)
+        rows.append({"Source":name,"Last successful receipt · UTC":stamp(received),
+                     "Visible records":a.snapshot["counts"][source],
+                     "Receipt":("Stale" if stale else "Received") if received else "Unavailable"})
+    table(rows)
+
+
+def intake(a, rules, cutoff, switch):
+    header("Guided import","Select a source, validate a file, then commit the reviewed rows.")
+    source = st.radio("Source",list(SOURCES),format_func=SOURCES.get,horizontal=True)
+    spec = describe(source)
+    ext = "json" if source == "tracking" else "csv"
+    name = f"{source}.{ext}"
+    with st.expander("File schema and column aliases"):
+        st.text("Required · "+", ".join(spec["required"]))
+        st.text("Optional · "+", ".join(spec["optional"]))
+        st.json(spec["aliases"])
+        st.caption("UTF-8. JSON array or records wrapper. Slash dates use DD/MM/YYYY. "
+                   "Use ISO timestamps, USD/EUR/GBP/INR and carrier codes C01–C04. "
+                   "Cancelled orders require cancelled_at.")
+    with st.container(horizontal=True):
+        for folder,label in [("raw","Demo sample"),("clean","Clean sample")]:
+            st.download_button(label,(ROOT / "data" / folder / name).read_bytes(),file_name=name,
+                               key=folder+source,icon=":material/download:")
+    if st.session_state.workspace == "Demo":
+        st.info("Demo files stay separate. Open the custom synthetic workspace to preview and import files.")
+        st.button("Open custom imports",on_click=switch,args=("Custom",3),type="primary")
+        return
+    if st.session_state.get("notice"):
+        st.success(st.session_state.pop("notice"))
+    upload = st.file_uploader("Synthetic files only · up to 5,000 rows",type=["json"] if ext=="json" else ["csv","json"],
+                              key="file_"+source,max_upload_size=rules.max_file_bytes//1048576)
+    if not upload:
+        return
+    content = upload.getvalue()
+    st.text(f"{upload.name} · {len(content):,} bytes · simulated receipt {stamp(cutoff.isoformat())} UTC")
+    result = preview(source,content,upload.name,cutoff,a.db,rules)
+    if result.repeated:
+        st.info("Already imported. Original counts shown. A retry only logs an attempt.")
+    if result.error:
+        st.warning("File rejected. Commit to retain bounded file evidence. Row count unavailable.")
+        st.text(f"{result.error.code} · {result.error}")
+    else:
+        st.text(f"Received {result.input_count} = accepted {result.accepted} + duplicate {result.duplicates} "
+                f"+ quarantined {result.quarantined}")
+        if result.outcomes:
+            table([{"Row":r.index,"ID":r.record_id,"Result":r.disposition,"Reason":str(r.error or "")}
+                   for r in result.outcomes],height=min(220,40+34*len(result.outcomes)))
+            with st.expander("Inspect normalized preview"):
+                index = st.number_input("Row number",1,len(result.outcomes))
+                row = result.outcomes[index-1]
+                st.json({"raw":row.payload, "normalized":row.values})
+    if st.button("Record retry" if result.repeated else "Commit import",type="primary",key="commit"+result.batch_id):
+        before = a.revision
+        with st.spinner("Saving source evidence and reconciling…"):
+            batch,after = import_and_reconcile(source,content,upload.name,cutoff,a.db,rules,cutoff)
+        label = "Retry recorded" if batch.repeated else "File failure retained" if batch.error else "Import committed"
+        st.session_state.notice = (f"{label} · {SOURCES[source]} · cases {before['exception_count']} → "
+            f"{after['exception_count']} · quantified USD {usd(before['total_cents'])} → {usd(after['total_cents'])}")
+        st.rerun()
+
+
+def quality(a):
+    header("Unresolved quarantine","All sources visible at the reporting cutoff · select an entry to inspect its original evidence")
+    rows = [dict(r) for r in a.db.execute("""
+        SELECT q.quarantine_id,q.status,q.field,q.code,q.reason,q.file_evidence,b.source,b.filename,
+        b.batch_id,b.received_at,b.processed_at,r.source_record_id,r.row_index,r.original_payload
+        FROM quarantine q LEFT JOIN raw_records r USING(raw_id)
+        JOIN ingestion_batches b ON b.batch_id=coalesce(q.failed_batch_id,r.batch_id)
+        WHERE q.status='OPEN' AND b.received_at<=? ORDER BY b.source,r.row_index""",(a.revision["cutoff"],))]
+    if not rows:
+        st.caption("No open quality issues in this snapshot.")
+        return
+    table([{"Source":r["source"],"Record":r["source_record_id"] or "File / row","Row":r["row_index"],
+            "Code":r["code"],"Field":r["field"],"Reason":r["reason"]} for r in rows],height=215)
+    index = st.selectbox("Inspect quarantine",range(len(rows)),format_func=lambda i:
+                         f"{i+1} · {rows[i]['source_record_id'] or rows[i]['source']} · {rows[i]['code']}",key="quality_id")
+    entry = rows[index].copy()
+    content = entry.pop("original_payload")
+    data = entry.pop("file_evidence")
+    st.json(entry)
+    st.code(content if content is not None else data.decode("utf-8",errors="replace"),language=None,wrap_lines=True)
+
+
+def hub(a, rules, cutoff, switch):
+    section = st.radio("Data Hub section",["Import","Quality","History"],horizontal=True,
+                       key="hub_section",label_visibility="collapsed")
+    with st.container(key="source"):
+        if section == "Import":
+            intake(a,rules,cutoff,switch)
+        elif section == "Quality":
+            quality(a)
+        else:
+            health(a,rules)
+            header("Ingestion history","All stored batches, including those outside this reporting cutoff")
+            table([dict(r) for r in a.db.execute("""SELECT source,filename,status,total AS received,accepted,
+                duplicate,quarantined,received_at,batch_id FROM ingestion_batches ORDER BY processed_at DESC""")])
+            with st.expander("Attempts and repeats"):
+                table([dict(r) for r in a.db.execute("SELECT * FROM ingestion_attempts ORDER BY attempted_at DESC")])
+            header("Structurally valid orphans","Accepted inputs without visible ERP evidence")
+            table([{"Source ID":c["facts"]["record"],"Order":c["order_id"],"Reason":c["facts"]["reason"]}
+                   for c in a.exceptions() if c["subtype"] in ("ORPHAN_TRACK","ORPHAN_BILL")])

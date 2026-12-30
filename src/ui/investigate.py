@@ -1,0 +1,176 @@
+"""Case investigation, shipment timelines and review-only correspondence."""
+
+from html import escape
+
+import streamlit as st
+
+from src.communications import TEMPLATES, draft
+from src.diagnosis import diagnosis, usd
+from .shared import TYPES, header, link, queue, stamp
+
+ss = st.session_state
+
+
+def block(col, title, *lines):
+    details = "<br>".join(escape(str(line)) for line in lines)
+    col.html(f'<div class="evidence"><b>{escape(title)}</b>{details}</div>')
+
+
+def evidence(group, rules):
+    order, state = group["order"], group["state"]
+    erp, tracking, billing = st.columns(3)
+    with erp:
+        header("ERP order", "Commitment and contract")
+        if order:
+            block(erp,order["order_id"], order["customer_name"], order["customer_tier"],
+                  rules.carriers[order["carrier_code"]],order["shipment_id"],order["order_status"])
+            block(erp,"Promised · UTC",stamp(order["promised_at"]),
+                  "Delivered · " + stamp(state["actual_delivery"]))
+            block(erp,"Contract " + usd(order["contracted_rate_cents"]),
+                  f"{order['original_rate']} {order['rate_currency']} × {order['rate_fx']}",
+                  "Order value " + usd(order["order_value_cents"]))
+        else:
+            st.warning("ERP evidence unavailable. No matching order.")
+    with tracking:
+        header("Tracking", "Occurrence and receipt · UTC")
+        if state["status"] == "Uncertain":
+            st.warning("Contradictory evidence. Delivery uncertain.")
+        if not group["tracking"]:
+            st.caption("Tracking unavailable. A stall cannot be established.")
+        for event in group["tracking"]:
+            block(tracking,event["status"]+" · "+event["event_id"],stamp(event["occurred_at"]),
+                  "Received "+stamp(event["received_at"]),event["carrier_code"])
+    with billing:
+        header("Billing", "Freight, claims and credits")
+        if not group["invoices"]:
+            st.caption("Billing evidence unavailable.")
+        for bill in group["invoices"]:
+            block(billing,bill["invoice_id"]+" · "+usd(bill["amount_cents"]),bill["charge_type"]+" · "+bill["billing_status"],
+                  stamp(bill["issued_at"])+" UTC",f"{bill['currency']} · source {bill['original_amount']} × {bill['fx']}",
+                  bill["shipment_id"]+" · "+bill["carrier_code"])
+
+
+def calculation(c):
+    calc = c["calculation"]
+    st.text(f"Linked {usd(c['amount_cents'])}   /   Allocated {usd(c['allocated_cents'])}   /   "
+            f"{c['component_class'].replace('_',' ').title()}")
+    if len(calc["associated"]) > 1:
+        st.info("The same order is overdue and stalled. Only the SLA case contributes its one-time penalty. "
+                "The stall links to it without adding another charge.")
+    if c["amount_cents"] is None:
+        st.warning("Unquantified. There is no independent verified charge or penalty for this finding.")
+    elif "tier_rate" in calc:
+        st.text(f"{usd(calc['order_value_cents'])} × {calc['tier_rate']} = {usd(c['amount_cents'])} "
+                "(nearest cent, half up)")
+    elif c["subtype"] == "ABOVE_RATE":
+        st.text(f"{usd(calc['amount_cents'])} − {usd(calc['contracted_rate_cents'])} = "
+                f"{usd(calc['difference_cents'])}, above {usd(calc['tolerance_cents'])} tolerance.")
+    else:
+        st.text(f"Full freight charge · {usd(calc['amount_cents'])} · {calc['reason']}")
+    with st.expander("Calculation inputs and evidence references"):
+        st.json(calc)
+
+
+def select_case(rows, label, key, preferred):
+    ids = [c["exception_id"] for c in rows]
+    return st.selectbox(label, ids, index=ids.index(preferred) if preferred in ids else 0, key=key)
+
+
+def workbench(a, scope, rules):
+    rows = a.exceptions(scope)
+    if ss.get("action"):
+        rows = [c for c in rows if c["action"] == ss.action]
+        st.button("Clear action group", on_click=lambda: ss.update(action=None, case_id=None))
+    left,right = st.columns([2,1])
+    search = left.text_input("Find order, event, invoice or exception", key="search",placeholder="Enter an identifier")
+    sort = right.selectbox("Sort by",["Exposure · highest first","Order ID","Unknown impact first"])
+    if search.strip():
+        def match(c):
+            group = a.shipment(c["order_id"])
+            ids = [c["exception_id"], c["order_id"],c["facts"]["record"]]
+            ids += [e["event_id"] for e in group["tracking"]] + [b["invoice_id"] for b in group["invoices"]]
+            return any(search.strip().casefold() in v.casefold() for v in ids)
+        rows = list(filter(match,rows))
+    if sort == "Order ID":
+        rows.sort(key=lambda c:c["order_id"])
+    if sort == "Unknown impact first":
+        rows.sort(key=lambda c:c["allocated_cents"] is not None)
+    queue(rows,"workqueue")
+    if not rows:
+        return
+    if ss.get("case_id") in [r["exception_id"] for r in rows]:
+        ss.case_picker = ss.case_id
+    ss.case_id = None
+    cid = select_case(rows,"Investigate exception","case_picker",None)
+    bundle = a.evidence(cid)
+    c = bundle["case"]
+    with st.container(key="detail"):
+        header(TYPES[c["type"]], c["suggested_owner"]+" · "+c["suggested_action"])
+        st.text(c["facts"]["reason"])
+        with st.expander("Read full diagnosis"):
+            st.text(diagnosis(bundle))
+        calculation(c)
+        evidence(bundle,rules)
+        with st.expander("Original raw evidence"):
+            st.json(bundle["raw"])
+        x,y = st.columns(2)
+        with x:
+            if bundle["order"]:
+                link("Inspect shipment",2,"shipment_link",order=c["order_id"])
+        with y:
+            if c["type"] in TEMPLATES:
+                link("Review communication",4,"message_link",draft_id=cid)
+
+
+def shipments(a, rules):
+    header("Shipment history","All visible ERP orders · search by order ID · all times UTC")
+    ids = sorted(k for k,g in a.snapshot["shipments"].items() if g["order"])
+    if not ids:
+        st.info("No ERP orders available at this cutoff.")
+        return
+    oid = st.selectbox("Order ID",ids,index=ids.index(ss.order) if ss.get("order") in ids else 0,key="ship_picker")
+    ss.order = oid
+    group = a.shipment(oid)
+    state = group["state"]
+    tags = [state["status"]]
+    if state["breached"]:
+        tags.append("Late" if state["actual_delivery"] else "Overdue")
+    if state["stalled"]:
+        tags.append("Stalled")
+    with st.container(key="detail"):
+        header(oid+" · "+" / ".join(tags))
+        evidence(group,rules)
+    related = [c for c in a.exceptions() if c["order_id"] == oid]
+    header("Related exceptions")
+    if not related:
+        st.caption("No detected exceptions for this order.")
+    for c in related:
+        with st.expander(c["exception_id"]+" · "+usd(c["allocated_cents"])):
+            calculation(c)
+            st.text(c["facts"]["reason"])
+
+
+def communications(a):
+    header("Review drafts", "All visible cases · manual dispatch only · verify recipient before use")
+    rows = [c for c in a.exceptions() if c["type"] in TEMPLATES]
+    if not rows:
+        st.info("No eligible freight disputes or customer updates at this cutoff.")
+        return
+    labels = ["Carrier dispute","Customer update"]
+    default = int(ss.get("draft_id") in [c["exception_id"] for c in rows if c["type"] != "BILLING_OVERCHARGE"])
+    mode = st.radio("Template",labels,index=default,horizontal=True)
+    rows = [c for c in rows if (c["type"] == "BILLING_OVERCHARGE") == (mode == labels[0])]
+    if not rows:
+        st.info("No eligible cases for this template.")
+        return
+    cid = select_case(rows,"Evidence source","letter_id",ss.get("draft_id"))
+    bundle = a.evidence(cid)
+    with st.container(key="letter"):
+        header(mode, "Draft · not sent")
+        message = draft(bundle)
+        st.code(message, language=None, wrap_lines=True)
+        st.download_button("Download draft",message,file_name="swiftship-draft.txt",mime="text/plain",
+                           icon=":material/download:",type="primary")
+        with st.expander("Verify source facts"):
+            st.text(diagnosis(bundle))
+            calculation(bundle["case"])

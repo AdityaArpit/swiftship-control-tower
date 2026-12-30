@@ -101,6 +101,7 @@ class Analytics:
             summary[kind.lower() + "_cents"] = sum(
                 c["allocated_cents"] for c in rows if c["component_class"] == kind)
         return dict(summary, cutoff=self.revision["cutoff"], rule_version=self.revision["rule_version"],
+                    open_count=sum(c["workflow_state"] != "RESOLVED" for c in rows),
                     identified_overcharge_cents=summary["disputable_charge_cents"],
                     verified_recovery_cents=None, sla=rate(orders),
                     sla_by_tier={t: rate([s for s in orders if s["order"]["customer_tier"] == t])

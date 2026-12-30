@@ -1,8 +1,18 @@
 # SwiftShip Control Tower
 
-SwiftShip will reconcile synthetic ERP orders, carrier events and invoices so operations and finance teams can investigate delivery failures and unsupported charges.
+SwiftShip reconciles synthetic ERP orders, carrier events and invoices so operations and finance teams can investigate delivery failures and unsupported charges.
 
-**Gate 2 · Reconciliation and financial intelligence** — Local ingestion, reconciliation, evidence and scoped analytics are available. The Streamlit shell remains a separate empty preview. Interactive pages and public deployment are pending.
+**Gate 3 · Local operational application** — The Streamlit app opens a preloaded demo. No credentials, seed command or external API key are needed. Public deployment is pending authorization and signed-out verification. See the [deployment checklist](docs/DEPLOYMENT.md).
+
+![Command Center](docs/screenshots/overview.png)
+
+## Explore the demo
+
+1. Select a KPI, grouped action or priority row in Command Center. Compare allocated exposure by carrier, category and tier. Carrier and tier define the SLA population. Carrier alone limits the quarantine count.
+2. Search for ORD-004 in [Exception Workbench](docs/screenshots/workbench.png). Compare [source evidence](docs/screenshots/evidence.png) and inspect the shared penalty. Follow the shipment link for the [timeline](docs/screenshots/shipment.png).
+3. Open [Communications](docs/screenshots/communications.png) to review and download a dispute or customer update. SwiftShip sends nothing.
+4. Inspect [quarantine](docs/screenshots/quality.png) in Data Hub. Choose custom imports, preview each clean source file and commit one at a time. Review updated totals and batch history. Reimport a file to record a retry without duplicating money.
+5. Use the sidebar to return to the demo, confirm a reset or change the reporting cutoff. Demo and custom data are isolated per session. Reloading or restarting may discard edits. Earlier cutoffs may predate all receipts.
 
 Read the computed [executive snapshot](docs/executive_snapshot.md) or inspect the [JSON evidence export](docs/executive_snapshot.json). All amounts represent synthetic detected exposure. Actual losses and verified recoveries are unmeasured.
 
@@ -27,10 +37,6 @@ python3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements-dev.txt
 python -m pip check
-python -m scripts.bootstrap_demo
-python -m scripts.bootstrap_demo --demo
-python -m scripts.executive_snapshot
-python -m pytest -q
 python -m streamlit run app.py
 ```
 
@@ -38,12 +44,12 @@ On Linux use python3.12 and activate with `source .venv/bin/activate`. Open the 
 
 ## Foundation
 
-- The CLI validates the YAML policy and creates runtime/demo.sqlite3. Running it again preserves existing data. Increment the rule version when changing a policy.
-- SQLite uses strict tables, foreign keys on actual relationships, immutable evidence and audit rows, and distinct exposure keys. The shell only reads configuration. It never shares the CLI database with visitors.
+- Optional CLI commands are `python -m scripts.bootstrap_demo --demo` and `python -m scripts.executive_snapshot`. The CLI database at runtime/demo.sqlite3 is independent of browser sessions.
+- SQLite uses strict tables, foreign keys on actual relationships, immutable evidence and audit rows, and distinct exposure keys. Increment the rule version when changing a policy.
 - Tests use temporary databases and Streamlit AppTest. CI is configured for Linux. Browser verification remains a separate check.
 - Run `python -m scripts.generate_seed` to regenerate the six input files with seed 42. Expected cases are maintained separately. The demo command prints received, accepted, duplicate and quarantine counts. Exact repeats print the original counts and only add attempts.
 - The demo command reconciles the local workspace. The export command uses a fresh in-memory database with only committed synthetic files. It overwrites the two executive snapshot reports and includes a new processing timestamp.
-- Gate 2 local verification passed 63 tests, including all independent scenarios, direct SQL checks and scope combinations. See the [command center roadmap](docs/PRODUCT_ENHANCEMENTS.md).
+- Run `python -m pytest -q` for independent fixtures, SQL checks, scoped analytics and application journeys. Gate 3 local verification passed 70 tests. See the [command center roadmap](docs/PRODUCT_ENHANCEMENTS.md).
 
 ## Backend integration
 
