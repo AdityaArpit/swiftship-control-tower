@@ -1,25 +1,26 @@
 [theme]
 base = "light"
-primaryColor = "#087A73"
-textColor = "#0F172A"
-backgroundColor = "#F8FAFC"
-secondaryBackgroundColor = "#EDF2F7"
+primaryColor = "#141816"
+textColor = "#141816"
+backgroundColor = "#ECEDE9"
+secondaryBackgroundColor = "#DDE2D9"
 font = "sans serif"
-baseRadius = "small"
-redColor = "#DC2626"
+baseRadius = "large"
+redColor = "#B74D4D"
 orangeColor = "#D97706"
 
 [theme.sidebar]
-backgroundColor = "#0F1D34"
-secondaryBackgroundColor = "#21324B"
+backgroundColor = "#141816"
+secondaryBackgroundColor = "#344039"
 textColor = "#F8FAFC"
-primaryColor = "#0D9488"
+primaryColor = "#426B53"
 
 [client]
 toolbarMode = "minimal"
 showErrorDetails = "none"
 
 [server]
+enableStaticServing = true
 maxUploadSize = 2
 
 [browser]
