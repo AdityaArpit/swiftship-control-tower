@@ -8,7 +8,7 @@ from .recovery import go_case
 
 ss = st.session_state
 PROMPTS = ["How much money is at risk?", "Which carrier has the highest exposure?",
-           "What should we fix first?", "Which shipments are stalled?", "Are any feeds stale?",
+           "What should we fix first?", "Why was INV-DUP flagged?", "Are any feeds stale?",
            "Which disputes have been approved?"]
 
 
@@ -16,10 +16,17 @@ def chat(a, rules, scope):
     header("Operations desk","Read-only data assistant · supported questions only · no external model or sending")
     key = "chat_" + ss[ss.workspace+"_path"].stem
     messages = ss.setdefault(key,[])
-    with st.container(horizontal=True):
-        for i,label in enumerate(["Exposure","Carriers","Priorities","Stalls","Feeds","Approvals"]):
-            st.button(label,key="prompt"+str(i),help=PROMPTS[i],on_click=change,kwargs={"question":PROMPTS[i]})
+    with st.container(key="suggestions"):
+        header("What would you like to investigate?" if not messages else "Suggested questions",
+               f"{ss.workspace} · Revision {a.revision['revision']} · {scope.carrier or 'All carriers'} · "
+               f"{scope.tier or 'All tiers'} · {(scope.category or 'All categories').replace('_',' ').title()}")
+        with st.container(horizontal=True):
+            for i,label in enumerate(PROMPTS):
+                if "INV-DUP" in label and not any(c["facts"]["record"]=="INV-DUP" for c in a.exceptions(scope)):
+                    continue
+                st.button(label,key="prompt"+str(i),on_click=change,kwargs={"question":label})
     with st.expander("What can I ask?"):
+        st.button("Exposure",on_click=change,kwargs={"question":PROMPTS[0]})
         st.caption("Try an order, invoice or exception ID, an SLA rate, rejected record, workflow state, "
                    "latest revision or draft request. An explicit carrier or tier overrides its filter. "
                    "Quality uses carrier only. Feed status and revisions use their own stated scopes.")
@@ -31,8 +38,6 @@ def chat(a, rules, scope):
         result = ask(a,rules,query,scope,previous)
         messages.append((query,result))
         del messages[:-12]
-    if not messages:
-        st.info("Start with a topic above or ask a question below. Each answer uses the active workspace.")
     for index,(question,response) in enumerate(messages):
         with st.chat_message("user"):
             st.text(question)
@@ -60,3 +65,5 @@ def chat(a, rules, scope):
                     link("Open "+name,6 if name=="Audit" else 5,"chatlink")
             elif response.record and a.shipment(response.record) and a.shipment(response.record)["order"]:
                 link("Open shipment",2,"chatship",order=response.record)
+    if messages:
+        st.space("large")

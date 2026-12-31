@@ -55,6 +55,27 @@ def chart(summary, rules):
     st.plotly_chart(plot, config={"displayModeBar":False}, theme=None)
 
 
+def carrier_chart(performance,s,rules):
+    rates = [v for v in performance if v["eligible"]]
+    if rates:
+        chart_rates = go.Figure(go.Bar(
+            x=[rules.carriers.get(v["carrier"],v["carrier"]) for v in rates],
+            y=[float(v["breach_percent"]) for v in rates],width=.48,
+            marker_color="#426b53",text=[v["breach_percent"]+"%" for v in rates],
+            customdata=[f"{v['breaches']} of {v['eligible']} eligible" for v in rates],
+            textposition="outside",hovertemplate="%{x} · %{text}<br>%{customdata}<extra></extra>"))
+        chart_rates.update_layout(height=176,margin=dict(l=0,r=0,t=12,b=0),barcornerradius=9,
+            plot_bgcolor="white",paper_bgcolor="white",font=dict(size=12,color="#303b34",family="Inter, sans-serif"),
+            xaxis=dict(fixedrange=True,automargin=True),yaxis=dict(fixedrange=True,gridcolor="#eceDE9",
+            showticklabels=False,range=[0,max([1,*chart_rates.data[0].y])*1.28]))
+        st.plotly_chart(chart_rates,config={"displayModeBar":False},theme=None)
+    else:
+        st.caption("No eligible orders in this scope.")
+    with st.expander("SLA by customer tier"):
+        table([{"Tier":k,"Breaches":v["numerator"],"Eligible":v["denominator"],
+                "Breach rate":v["percent"]+"%" if v["percent"] else "N/A"} for k,v in s["sla_by_tier"].items()])
+
+
 def overview(a, scope, rules):
     s = a.summary(scope)
     if not a.snapshot["batches"]:
@@ -116,24 +137,7 @@ def overview(a, scope, rules):
     with left.container(key="sla"):
         header("Carrier performance","SLA breaches among eligible orders · carrier and tier filters")
         performance = snapshot(a,scope,st.session_state.workspace)["carriers"]
-        rates = [v for v in performance if v["eligible"]]
-        if rates:
-            chart_rates = go.Figure(go.Bar(
-                x=[rules.carriers.get(v["carrier"],v["carrier"]) for v in rates],
-                y=[float(v["breach_percent"]) for v in rates],width=.48,
-                marker_color="#426b53",text=[v["breach_percent"]+"%" for v in rates],
-                customdata=[f"{v['breaches']} of {v['eligible']} eligible" for v in rates],
-                textposition="outside",hovertemplate="%{x} · %{text}<br>%{customdata}<extra></extra>"))
-            chart_rates.update_layout(height=176,margin=dict(l=0,r=0,t=12,b=0),barcornerradius=9,
-                plot_bgcolor="white",paper_bgcolor="white",font=dict(size=12,color="#303b34",family="Inter, sans-serif"),
-                xaxis=dict(fixedrange=True,automargin=True),yaxis=dict(fixedrange=True,gridcolor="#eceDE9",
-                showticklabels=False,range=[0,max([1,*chart_rates.data[0].y])*1.28]))
-            st.plotly_chart(chart_rates,config={"displayModeBar":False},theme=None)
-        else:
-            st.caption("No eligible orders in this scope.")
-        with st.expander("SLA by customer tier"):
-            table([{"Tier":k,"Breaches":v["numerator"],"Eligible":v["denominator"],
-                    "Breach rate":v["percent"]+"%" if v["percent"] else "N/A"} for k,v in s["sla_by_tier"].items()])
+        carrier_chart(performance,s,rules)
     with right.container(key="sources"):
         header("Source health","Workspace receipts · file evidence only")
         for f in coverage(a.db,rules,a.revision["cutoff"]):

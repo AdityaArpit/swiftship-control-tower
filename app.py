@@ -87,6 +87,13 @@ def navigation(rules, cutoff, direct):
             if group==0 or ss.page in (1,8,9):
                 options = st.popover("Filters", icon=":material/tune:",width="content")
             if ss.workspace=="Demo" and ss.page==0:
+                with st.popover("Quick Start",icon=":material/help:"):
+                    st.markdown("""1. Review exposure and the three priority actions below.
+2. Open **Investigate** beside INV-DUP.
+3. Choose **Review Email Draft** for the carrier dispute.
+4. In **Data & Integrations → Quality**, select BAD-DATE. Try 2026-12-01, give a correction basis and commit replay.
+5. Open **Failure Simulation** in Data & Integrations and run Renamed ERP column.
+6. Return to Demo using the workspace menu and choose **Reports → Executive PDF**.""")
                 st.button("Reset demo",icon=":material/restart_alt:",on_click=change,kwargs={"confirm":True})
             for dest in {1:[2,4],3:[7],5:[6]}.get(group,[]):
                 if dest!=ss.page:
@@ -198,7 +205,7 @@ def main(landing_first):
                 chat(service,rules,scope)
             elif ss.page == 9:
                 from src.ui.reports import reports
-                reports(service,rules,scope)
+                reports(service,rules,scope,switch)
             else:
                 workbench(service, scope, rules)
         elif ss.page == 2:

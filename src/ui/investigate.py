@@ -1,13 +1,14 @@
 """Case investigation, shipment timelines and review-only correspondence."""
 
 from html import escape
+from urllib.parse import quote
 
 import streamlit as st
 
 from src.communications import TEMPLATES, draft, quality_draft, incident_draft
 from src.incidents import open_items, quality
 from src.diagnosis import diagnosis, usd
-from .shared import TYPES, header, link, queue, stamp
+from .shared import TYPES, header, link, queue, stamp, change
 from .recovery import workflow
 
 ss = st.session_state
@@ -107,7 +108,10 @@ def workbench(a, scope, rules):
     bundle = a.evidence(cid)
     c = bundle["case"]
     with st.container(key="detail"):
-        header(TYPES[c["type"]], c["suggested_owner"]+" · "+c["suggested_action"])
+        with st.container(horizontal=True,horizontal_alignment="distribute",vertical_alignment="center"):
+            header(TYPES[c["type"]]+" · "+usd(c["allocated_cents"]), c["suggested_owner"]+" · "+c["suggested_action"])
+            st.button("Review Email Draft",type="primary",icon=":material/mail:",on_click=change,
+                      kwargs=dict(page=4,draft_id=cid))
         st.text(c["facts"]["reason"])
         with st.expander("Read full diagnosis"):
             st.text(diagnosis(bundle))
@@ -154,8 +158,35 @@ def shipments(a, rules):
             st.text(c["facts"]["reason"])
 
 
+def composer(message, mode, identity, revision):
+    envelope,body = message.split("\n\n",1)
+    recipient,subject,cutoff = envelope.split("\n",2)
+    header(mode+" · "+identity,recipient.removeprefix("To: ").replace(" · placeholder","")+"  /  "+cutoff)
+    st.text(subject)
+    if mode=="Customer update":
+        st.caption("Customer-facing · keep freight prices, penalties and internal notes out of the message.")
+    key = f"letter-{ss[ss.workspace+'_path'].stem}-{revision}-{mode}-{identity}"
+    with st.form(key):
+        edited = st.text_area("Email body",body,height=210)
+        st.form_submit_button("Apply edits",icon=":material/check:")
+    output = envelope+"\n\n"+edited
+    st.caption("Apply edits before copying or downloading. Verify the recipient in your email client. Nothing is sent.")
+    with st.container(horizontal=True,vertical_alignment="center"):
+        st.download_button("Download draft",output,"swiftship-draft.txt","text/plain",
+                           type="primary",icon=":material/download:",on_click="ignore")
+        content = cutoff+"\n\n"+edited
+        url = "mailto:?subject="+quote(subject.removeprefix("Subject: "),safe="")+"&body="+quote(
+            content.replace("\r\n","\n").replace("\n","\r\n"),safe="")
+        if len(url)<=1900:
+            st.html(f'<a class="handoff" href="{escape(url)}">Open email client ↗</a>')
+        else:
+            st.caption("Long message · use the copy or download option.")
+    with st.expander("Copy reviewed email"):
+        st.code(output,language=None,wrap_lines=True)
+
+
 def communications(a):
-    header("Review drafts", "All visible cases · manual dispatch only · verify recipient before use")
+    header("Email draft center", "Select a recipient group and record. Drafts are available before approval. Edits last while this draft is open.")
     rows = [c for c in a.exceptions() if c["type"] in TEMPLATES]
     labels = ["Carrier dispute","Customer update","Carrier operations","Data correction","Rejected input","Incident"]
     selected = a.cases.get(ss.get("draft_id"),{})
@@ -170,22 +201,21 @@ def communications(a):
             f"{i+1} · {issues[i].get('record') or issues[i].get('source','')} "
             f"{issues[i].get('code') or issues[i]['id']}")
         message = quality_draft(issues[index],a.revision["cutoff"]) if mode==labels[4] else incident_draft(issues[index])
-        st.code(message,language=None,wrap_lines=True)
-        st.download_button("Download draft",message,"review.txt")
+        with st.container(key="letter"):
+            composer(message,mode,issues[index]["id"],a.revision["revision"])
         return
     types = {labels[0]:("BILLING_OVERCHARGE",),labels[3]:("ORPHAN_CONFLICT",)}
     rows = [c for c in rows if c["type"] in types.get(mode,("SLA_BREACH","STALLED_SHIPMENT"))]
     if not rows:
         st.info("No eligible cases for this template.")
         return
-    cid = select_case(rows,"Evidence source","letter_id",ss.get("draft_id"))
+    ids = [r["exception_id"] for r in rows]
+    cid = st.selectbox("Case to review",ids,index=ids.index(ss.draft_id) if ss.get("draft_id") in ids else 0,
+                       format_func=lambda i:i+" · "+a.cases[i]["order_id"]+" · "+a.cases[i]["facts"]["reason"],
+                       key="draft-"+mode)
     bundle = a.evidence(cid)
     with st.container(key="letter"):
-        header(mode, "Draft · not sent")
-        message = draft(bundle,carrier=mode==labels[2])
-        st.code(message, language=None, wrap_lines=True)
-        st.download_button("Download draft",message,file_name="swiftship-draft.txt",mime="text/plain",
-                           icon=":material/download:",type="primary")
+        composer(draft(bundle,carrier=mode==labels[2]),mode,cid,a.revision["revision"])
         with st.expander("Verify source facts"):
             st.text(diagnosis(bundle))
             calculation(bundle["case"])

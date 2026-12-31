@@ -44,10 +44,11 @@ def table(rows, height="auto"):
 
 def queue(rows, key):
     """Select a row to open the same case under the current investigation scope."""
-    items = [{"Order": c["order_id"], "Issue": TYPES[c["type"]], "Allocated": usd(c["allocated_cents"]),
-              "Carrier": c["carrier_code"], "Tier": c["tier"] or "Unknown", "Owner": c["suggested_owner"],
-              "Severity": c["severity"], "Detection": c["detected_state"], "Workflow": c["workflow_state"],
-              "Exception ID": c["exception_id"], "Next action": c["suggested_action"]} for c in rows]
+    st.caption("Select a row to investigate its evidence and review an email draft.")
+    items = [{"Order / case": c["order_id"], "Issue": c["subtype"].replace("_"," ").title(),
+              "Carrier": c["carrier_code"], "Exposure": usd(c["allocated_cents"]),
+              "Severity": c["severity"], "Workflow": c["workflow_state"].replace("_"," ").title()}
+             for c in rows]
     if not items:
         st.info("No matching exceptions. Check the active filters or search term.")
         return

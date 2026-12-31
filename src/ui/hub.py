@@ -19,6 +19,16 @@ def health(a, rules):
 
 
 def intake(a, rules, cutoff, switch):
+    if st.session_state.workspace=="Custom":
+        feeds = {f["scope"]:f["last"] for f in incidents.coverage(a.db,rules,a.revision["cutoff"])}
+        missing = [name for source,name in SOURCES.items() if not feeds[source]]
+        header("Import progress",f"{3-len(missing)} of 3 sources with accepted records at this cutoff")
+        for col,(source,name) in zip(st.columns(3),SOURCES.items()):
+            col.badge(name+" · "+("Imported" if feeds[source] else "Needed"),color="green" if feeds[source] else "gray")
+        if missing:
+            st.caption("Select and commit the remaining sources below · "+", ".join(missing))
+        else:
+            st.button("View Results",type="primary",on_click=switch,args=("Custom",0))
     header("Guided import","Select a source, validate a file, then commit the reviewed rows.")
     source = st.radio("Source",list(SOURCES),format_func=SOURCES.get,horizontal=True)
     spec = describe(source)
@@ -57,8 +67,12 @@ def intake(a, rules, cutoff, switch):
         st.text(f"Received {result.input_count} = accepted {result.accepted} + duplicate {result.duplicates} "
                 f"+ quarantined {result.quarantined}")
         if result.outcomes:
-            table([{"Row":r.index,"ID":r.record_id,"Result":r.disposition,"Reason":str(r.error or "")}
-                   for r in result.outcomes],height=min(220,40+34*len(result.outcomes)))
+            rejected = [{"Row":r.index,"ID":r.record_id,"Reason":str(r.error)} for r in result.outcomes if r.error]
+            if rejected:
+                table(rejected,height=min(220,40+34*len(rejected)))
+            with st.expander("All validation results"):
+                table([{"Row":r.index,"ID":r.record_id,"Result":r.disposition,"Reason":str(r.error or "")}
+                       for r in result.outcomes],height=min(220,40+34*len(result.outcomes)))
             with st.expander("Inspect normalized preview"):
                 index = st.number_input("Row number",1,len(result.outcomes))
                 row = result.outcomes[index-1]

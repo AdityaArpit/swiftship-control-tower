@@ -48,6 +48,18 @@
 .summaryline{display:flex;gap:6px 24px;flex-wrap:wrap;color:var(--muted);font-size:13px;padding-left:4px}
 .summaryline b{color:var(--ink)}
 .rank{display:flex;align-items:center;gap:12px;margin-top:5px;border-top:1px solid #e8ebe6;padding-top:8px}
+.handoff{color:#365941!important;font-weight:600;font-size:14px}
+.st-key-letter,.st-key-detail{overflow-wrap:anywhere}
+.st-key-letter textarea{font-family:Inter,sans-serif;line-height:1.6}
+.st-key-reporttop,.st-key-downloads,.st-key-opportunities,.st-key-suggestions{background:white;padding:22px;border-radius:22px}
+.st-key-reporttop{background:#141816;color:white}
+.st-key-reporttop .note{color:#d6e3d9}
+.st-key-reporttop .stMetric,.st-key-reporttop .stMetric *{color:#fff}
+.st-key-reporttop .stMetric label p{color:#dae3dc}
+.st-key-downloads .step i{min-width:50px;border-radius:10px}
+.st-key-reporttop button{color:#141816;background:white}
+.st-key-reporttop button:hover{background:#dde2d9;color:#141816}
+.st-key-guide button p{font-size:13px}
 .case{font-size:15px;overflow-wrap:anywhere}
 [class*="st-key-investigation"]{border-top:1px solid var(--line);padding-top:12px}
 .st-key-breakdown button{border-radius:10px}
