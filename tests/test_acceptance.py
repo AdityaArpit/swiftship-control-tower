@@ -9,7 +9,7 @@ def visit(ui,label):
 
 
 def test_email_selection_and_edit_isolation():
-    ui = AppTest.from_file(str(ROOT/"premium.py"),default_timeout=30).run()
+    ui = AppTest.from_file(str(ROOT/"app.py"),default_timeout=30).run()
     for label in ("Explore Interactive Demo","Exceptions","Review Email Draft"):
         visit(ui,label)
     assert "INV-DUP" in ui.text_area[0].value
@@ -26,7 +26,7 @@ def test_email_selection_and_edit_isolation():
 
 
 def test_import_progress_and_empty_reports():
-    ui = AppTest.from_file(str(ROOT/"premium.py"),default_timeout=30).run()
+    ui = AppTest.from_file(str(ROOT/"app.py"),default_timeout=30).run()
     visit(ui,"Import Your Data")
     visit(ui,"Reports")
     assert not ui.metric and not ui.get("download_button")

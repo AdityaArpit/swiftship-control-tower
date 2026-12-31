@@ -10,7 +10,7 @@ from src.workflows import history, recovery
 
 
 def start():
-    return AppTest.from_file(str(ROOT / "app.py"),default_timeout=30).run()
+    return AppTest.from_file(str(ROOT / "workspace.py"),default_timeout=30).run()
 
 
 def click(ui, name):

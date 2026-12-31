@@ -5,7 +5,7 @@ from src.config import ROOT
 
 
 def test_intro_and_workspace_routes():
-    ui = AppTest.from_file(str(ROOT/"premium.py"),default_timeout=30).run()
+    ui = AppTest.from_file(str(ROOT/"app.py"),default_timeout=30).run()
 
     def visit(label, page):
         next(b for b in ui.button if b.label == label).click().run()

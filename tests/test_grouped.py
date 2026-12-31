@@ -67,7 +67,7 @@ def test_abort_during_third_file(db):
 
 
 def test_stage_navigation_and_remove():
-    ui = AppTest.from_file(str(ROOT/"premium.py"),default_timeout=30).run()
+    ui = AppTest.from_file(str(ROOT/"app.py"),default_timeout=30).run()
     def click(label):
         next(b for b in ui.button if b.label==label).click().run()
         assert not ui.exception and not ui.error

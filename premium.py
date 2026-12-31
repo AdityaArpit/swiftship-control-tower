@@ -1,4 +1,4 @@
-"""Landing-first entry point. app.py remains a direct workspace shortcut."""
+"""Compatibility entry point for existing preview commands."""
 from app import run
 
 run(landing_first=True)

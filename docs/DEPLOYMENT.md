@@ -1,6 +1,6 @@
 # Public deployment checklist
 
-Local verification only. No public URL has been verified. Publishing requires authorization.
+The deployment entry point is app.py on main. Public application access requires signed-out verification.
 
 ## Before publication
 
@@ -13,7 +13,7 @@ git status --short --branch
 git log -1 --oneline
 git remote -v
 git remote add origin https://github.com/OWNER/REPO.git
-git push -u origin master
+git push -u origin main
 ```
 
 4. Confirm the reviewed commit on GitHub and check Actions. Never embed credentials. The candidate must author and include the handover before submission.
@@ -22,10 +22,10 @@ git push -u origin master
 
 Follow [Streamlit deployment instructions](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy) and [dependency guidance](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/app-dependencies).
 
-1. Sign in at [Community Cloud](https://share.streamlit.io), connect the authorized GitHub account and choose Create app, then the GitHub deployment option. Select OWNER/REPO, branch master and root entry point app.py. Choose Python 3.12 in Advanced settings. The root requirements.txt pins direct runtime dependencies including ReportLab. Leave secrets empty.
+1. Sign in at [Community Cloud](https://share.streamlit.io), connect the authorized GitHub account and choose Create app, then the GitHub deployment option. Select AdityaArpit/swiftship-control-tower, branch main and root entry point app.py. Choose Python 3.12 in Advanced settings. The root requirements.txt pins direct runtime dependencies including ReportLab. Leave secrets empty.
 2. Deploy and check the build log, Python environment, SQLite compatibility and public viewing settings. Ensure sample paths are case-correct on Linux. The app loads the bundled demo into a new session without a CLI seed job.
 3. Open the public app and repository in a fresh signed-out browser. Check that neither prompts a reviewer to authenticate. Cross-check the four KPIs against docs/executive_snapshot.json. Open a case, inspect its ERP, tracking and billing, then download both draft types.
-4. In a second private browser context, import the clean samples into a custom workspace. Check that the first visitor still sees the original demo. Confirm filters, cutoff, repeat import, quarantine and reset. Restart the host and confirm that a new session can bootstrap. Record URLs in README only after verification.
+4. In a second private browser context, stage the three clean samples, validate and commit them together in a custom workspace. Check that the first visitor still sees the original demo. Confirm filters, cutoff, repeat import, quarantine and reset. Restart the host and confirm that a new session can bootstrap. Record URLs in README only after verification.
 
 ## Storage and operating limits
 

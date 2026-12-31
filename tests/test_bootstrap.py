@@ -27,7 +27,7 @@ def test_rule_drift(db):
 
 
 def test_shell():
-    app = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    app = AppTest.from_file(str(ROOT / "workspace.py"), default_timeout=30).run()
     assert "Synthetic demo" in app.sidebar.markdown[0].value
     next(b for b in app.button if b.label == "Custom workspace").click().run()
     assert not app.exception and not app.error and not app.metric

@@ -13,7 +13,7 @@ from src.communications import draft
 
 
 def start():
-    ui = AppTest.from_file(str(ROOT / "app.py"), default_timeout=30).run()
+    ui = AppTest.from_file(str(ROOT / "workspace.py"), default_timeout=30).run()
     assert not ui.error and not ui.exception
     return ui
 

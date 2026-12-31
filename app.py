@@ -235,4 +235,4 @@ def run(landing_first=False):
 
 
 if __name__ == "__main__":
-    run()
+    run(landing_first=True)
