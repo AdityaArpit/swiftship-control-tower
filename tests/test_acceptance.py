@@ -31,11 +31,11 @@ def test_import_progress_and_empty_reports():
     visit(ui,"Reports")
     assert not ui.metric and not ui.get("download_button")
     visit(ui,"Import Data")
-    for name in ("orders.csv","tracking.json","invoices.csv"):
+    for i,name in enumerate(("orders.csv","tracking.json","invoices.csv")):
         assert not any(b.label=="View Results" for b in ui.button)
-        ui.radio[1].set_value(name.split(".")[0]).run()
-        ui.file_uploader[0].upload(name,(ROOT/"data/clean"/name).read_bytes()).run()
-        visit(ui,"Commit import")
+        ui.file_uploader[i].upload(name,(ROOT/"data/clean"/name).read_bytes()).run()
+    visit(ui,"Validate All Files")
+    visit(ui,"Commit & Reconcile")
     visit(ui,"View Results")
     assert ui.session_state.workspace=="Custom"
     assert any("$0.00" in h.proto.body for h in ui.get("html"))

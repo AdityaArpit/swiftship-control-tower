@@ -2,9 +2,8 @@
 
 import streamlit as st
 
-from src.config import ROOT
+from .intake import samples, setup
 from src.ingestion.pipeline import preview
-from src.ingestion.validation import describe
 from src.reconciliation.engine import import_and_reconcile
 from .shared import SOURCES, header, stamp, table, usd
 from .recovery import editor, compare
@@ -19,36 +18,34 @@ def health(a, rules):
 
 
 def intake(a, rules, cutoff, switch):
-    if st.session_state.workspace=="Custom":
-        feeds = {f["scope"]:f["last"] for f in incidents.coverage(a.db,rules,a.revision["cutoff"])}
-        missing = [name for source,name in SOURCES.items() if not feeds[source]]
-        header("Import progress",f"{3-len(missing)} of 3 sources with accepted records at this cutoff")
-        for col,(source,name) in zip(st.columns(3),SOURCES.items()):
-            col.badge(name+" · "+("Imported" if feeds[source] else "Needed"),color="green" if feeds[source] else "gray")
-        if missing:
-            st.caption("Select and commit the remaining sources below · "+", ".join(missing))
-        else:
-            st.button("View Results",type="primary",on_click=switch,args=("Custom",0))
-    header("Guided import","Select a source, validate a file, then commit the reviewed rows.")
-    source = st.radio("Source",list(SOURCES),format_func=SOURCES.get,horizontal=True)
-    spec = describe(source)
-    ext = "json" if source == "tracking" else "csv"
-    name = f"{source}.{ext}"
-    with st.expander("File schema and column aliases"):
-        st.text("Required · "+", ".join(spec["required"]))
-        st.text("Optional · "+", ".join(spec["optional"]))
-        st.json(spec["aliases"])
-        st.caption("UTF-8. JSON array or records wrapper. Slash dates use DD/MM/YYYY. "
-                   "Use ISO timestamps, USD/EUR/GBP/INR and carrier codes C01–C04. "
-                   "Cancelled orders require cancelled_at.")
-    with st.container(horizontal=True):
-        for folder,label in [("raw","Demo sample"),("clean","Clean sample")]:
-            st.download_button(label,(ROOT / "data" / folder / name).read_bytes(),file_name=name,
-                               key=folder+source,icon=":material/download:")
-    if st.session_state.workspace != "Custom":
-        st.info("Demo files stay separate. Open the custom synthetic workspace to preview and import files.")
+    ss = st.session_state
+    if ss.workspace != "Custom":
+        header("Guided import","Use a separate Custom workspace for your synthetic files.")
         st.button("Open custom imports",on_click=switch,args=("Custom",3),type="primary")
+        for col,(source,label) in zip(st.columns(3),SOURCES.items()):
+            with col.container(border=True):
+                header(label)
+                samples(source)
         return
+    initialized = a.db.execute("SELECT count(DISTINCT source) FROM ingestion_batches WHERE accepted>0").fetchone()[0]==3
+    if not initialized:
+        setup(a,rules,cutoff,switch)
+        return
+    if ss.get("setup_success"):
+        st.success(ss.pop("setup_success"))
+    with st.container(horizontal=True):
+        st.button("View Results",type="primary",on_click=switch,args=("Custom",0))
+        if ss.get("group_again"):
+            st.button("Incremental Import",on_click=ss.update,kwargs={"group_again":False})
+        else:
+            st.button("Import three files",on_click=ss.update,kwargs={"group_again":True})
+    if ss.get("group_again"):
+        setup(a,rules,cutoff,switch)
+        return
+    header("Incremental Import","Add a single batch to the current workspace.")
+    source = st.radio("Source",list(SOURCES),format_func=SOURCES.get,horizontal=True)
+    samples(source)
+    ext = "json" if source=="tracking" else "csv"
     if st.session_state.get("notice"):
         st.success(st.session_state.pop("notice"))
     upload = st.file_uploader("Synthetic files only · up to 5,000 rows",type=["json"] if ext=="json" else ["csv","json"],

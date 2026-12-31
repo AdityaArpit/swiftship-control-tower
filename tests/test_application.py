@@ -116,17 +116,27 @@ def test_isolation_cutoff_reset():
     assert not first.exception
 
 
+def initialize_custom(ui):
+    for i,name in enumerate(("orders.csv","tracking.json","invoices.csv")):
+        ui.file_uploader[i].upload(name,(ROOT/"data/clean"/name).read_bytes()).run()
+    click(ui,"Validate All Files")
+    with connection(ui.session_state.Custom_path) as db:
+        assert db.execute("SELECT count(*) FROM ingestion_batches").fetchone()[0]==0
+    click(ui,"Commit & Reconcile")
+
+
 def test_custom_import_and_repeat():
     ui = start()
     click(ui,"Data Hub")
     click(ui,"Open custom imports")
     path = ui.session_state.Custom_path
     assert path != ui.session_state.Demo_path
+    initialize_custom(ui)
     for source, name in [("orders","orders.csv"),("tracking","tracking.json"),("invoices","invoices.csv")]:
         ui.radio[1].set_value(source).run()
         with connection(path) as db:
             count = db.execute("SELECT count(*) FROM ingestion_batches").fetchone()[0]
-        ui.file_uploader[0].upload(name,(ROOT / "data/clean" / name).read_bytes()).run()
+        ui.file_uploader[0].upload(name,(ROOT / "data/clean" / name).read_bytes()+b"\n").run()
         with connection(path) as db:
             assert db.execute("SELECT count(*) FROM ingestion_batches").fetchone()[0] == count
         click(ui,"Commit import")
@@ -143,6 +153,7 @@ def test_rejected_upload_and_raw_bytes():
     ui = start()
     click(ui,"Data Hub")
     click(ui,"Open custom imports")
+    initialize_custom(ui)
     ui.file_uploader[0].upload("broken.json",b"[{").run()
     assert ui.warning and "File rejected" in ui.warning[0].value
     click(ui,"Commit import")
